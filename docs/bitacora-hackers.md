@@ -27,3 +27,7 @@ Fecha: 20 de noviembre de 2026.
 - Nueve eventos de demostración publicados.
 - Cartelera revisada visualmente en Chromium, con las nueve portadas locales.
 - TypeScript y compilación web completados durante las verificaciones.
+- `bash scripts/presentacion-wsl.sh check`: aprobado. Siete procesos, migraciones en seis bases, 27 operaciones de API, concurrencia y fallos de dependencias.
+- Reinicio con dependencias en Ubuntu: aproximadamente seis segundos; datos y nueve eventos conservados.
+- `bash scripts/presentacion-wsl.sh browser`: aprobado. Aceptación de interfaz en Chromium a través de Nginx, con Mailpit, descargas PDF y cámara simulada.
+- Ambos scripts Bash pasan `bash -n`. El repositorio excluye dependencias, entornos privados y datos generados.
