@@ -166,7 +166,7 @@ async function startStack() {
   const ready = await waitUntil(() => {
     const state = readState();
     return Boolean(state && state.supervisor.pid === child.pid && state.ready) || !identity(child.pid);
-  }, 35000);
+  }, 120000);
   const state = readState();
   if (!ready || !state?.ready || state.supervisor.pid !== child.pid || !isAlive(state.supervisor)) {
     if (state && state.supervisor.pid === child.pid && isAlive(state.supervisor)) signal(state.supervisor.pid, "SIGTERM");
@@ -237,13 +237,14 @@ async function supervise() {
       ...services.map((_, index) => `http://127.0.0.1:${3001 + index}/health`),
       `http://127.0.0.1:${env.WEB_PORT}/health`,
     ];
-    for (let attempt = 0; attempt < 30 && !stopping; attempt += 1) {
+    const startupDeadline = Date.now() + 90000;
+    while (!stopping) {
       if ((await Promise.all(dependencies.map(healthy))).every(Boolean) && !stopping) {
         state.ready = true;
         writeState(state);
         break;
       }
-      if (attempt === 29) throw new Error("La web o un servicio no pasó el chequeo de salud.");
+      if (Date.now() >= startupDeadline) throw new Error("La web o un servicio no pasó el chequeo de salud.");
       await delay(220);
     }
   } catch (error) {

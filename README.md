@@ -1,5 +1,11 @@
 # EntradasYa
 
+## Proyecto del equipo Hackers
+
+Copia de [borysinho/cao-entradas-ya-v1](https://github.com/borysinho/cao-entradas-ya-v1), conservando su historial. Repositorio del equipo: [masterkof2021/proyecto-entradas-ya-hackers](https://github.com/masterkof2021/proyecto-entradas-ya-hackers).
+
+Para presentar desde esta carpeta de Windows, ejecuta **INICIAR.cmd**; para detener, **DETENER.cmd**. Requiere la preparación inicial en Ubuntu-24.04. La [guía de presentación local](docs/presentacion-local.md) explica la instalación, las cuentas, la demostración y las verificaciones. Los datos privados se conservan en Ubuntu y el código permanece en esta carpeta.
+
 Aplicación local de venta de entradas para eventos. Permite publicar eventos con sectores y cupos, comprar con un pago simulado, recibir la confirmación en Mailpit, descargar un PDF con QR y registrar un único ingreso por entrada.
 
 La web usa React con TypeScript. Los siete servicios usan TypeScript, Node.js y Express. PostgreSQL guarda los datos en seis bases independientes. Las imágenes subidas y los PDF se guardan en el equipo.

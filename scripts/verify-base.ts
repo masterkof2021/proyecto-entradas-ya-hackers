@@ -186,8 +186,8 @@ async function stop(name: string) {
   }
 }
 
-async function eventually<T>(run: () => T | Promise<T>): Promise<T> {
-  const until = Date.now() + 12000;
+async function eventually<T>(run: () => T | Promise<T>, timeoutMs = 45000): Promise<T> {
+  const until = Date.now() + timeoutMs;
   while (true) {
     try {
       return await run();
@@ -382,7 +382,7 @@ async function setup() {
     );
   startMailpit();
   for (const name of services) listen(name);
-  await Promise.all(services.map((name) => eventually(() => health(name))));
+  await Promise.all(services.map((name) => eventually(() => health(name), 90000)));
   return { uiPort, webPort };
 }
 

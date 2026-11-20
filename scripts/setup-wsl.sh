@@ -14,7 +14,7 @@ if [[ "$EUID" -eq 0 ]]; then
   exit 1
 fi
 case "$project_dir" in
-  /mnt/*) echo "Clona el proyecto dentro de tu carpeta personal de Ubuntu, por ejemplo ~/proyectos/entradas-ya." >&2; exit 1 ;;
+  /mnt/*) export ENTRADASYA_LOCAL_DIR="${ENTRADASYA_LOCAL_DIR:-$HOME/.local/share/proyecto-entradas-ya-hackers}" ;;
 esac
 case "$(uname -m)" in
   x86_64) archive_arch="x64"; mailpit_arch="amd64" ;;
@@ -23,8 +23,10 @@ case "$(uname -m)" in
 esac
 
 echo "Preparando PostgreSQL, Nginx y utilidades de Ubuntu…"
-sudo apt-get update
-sudo apt-get install -y ca-certificates curl git xz-utils util-linux postgresql postgresql-client libpq-dev nginx
+if [[ "${ENTRADASYA_SKIP_APT:-0}" != "1" ]]; then
+  sudo apt-get update
+  sudo apt-get install -y ca-certificates curl git xz-utils util-linux postgresql postgresql-client libpq-dev nginx
+fi
 
 node_version="$(tr -d '[:space:]' < .nvmrc)"
 [[ "$node_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo ".nvmrc inválido" >&2; exit 1; }
@@ -75,7 +77,17 @@ JS
 fi
 
 echo "Instalando dependencias y arrancando EntradasYa…"
-npm ci
+if [[ "$project_dir" == /mnt/* ]] && [[ ! -e node_modules || -L node_modules ]]; then
+  dependencies="$ENTRADASYA_LOCAL_DIR/dependencies"
+  mkdir -p "$dependencies"
+  cp package.json package-lock.json "$dependencies/"
+  npm ci --prefix "$dependencies"
+  if [[ ! -L node_modules ]]; then
+    ln -s "$dependencies/node_modules" node_modules
+  fi
+else
+  npm ci
+fi
 npm run start:local
 npm run seed:events
 echo
