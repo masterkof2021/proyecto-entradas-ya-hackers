@@ -1,5 +1,11 @@
 # EntradasYa
 
+## Tarea de imagenes Docker (ocho servicios)
+
+Cada servicio tiene su propio `Dockerfile`: `web/` y las siete carpetas de `services/`. Las ocho imagenes se construyen con `node scripts/docker-local.mjs build` y se ejecutan con `node scripts/docker-local.mjs start`. Tambien puedes abrir `INICIAR-DOCKER.cmd` en Windows. Requiere Docker Desktop en modo Linux y Node.js 24 en Windows para los scripts auxiliares.
+
+Aplicacion Docker: http://localhost:18080. Mailpit Docker: http://localhost:18025. Consulta la [guia de Docker y comandos para clase](docs/docker-clase.md), que incluye los ocho comandos de construccion y ejemplos individuales de `docker run`. La solucion usa Dockerfiles y Docker CLI, sin Docker Compose.
+
 ## Proyecto del equipo Hackers
 
 Copia de [borysinho/cao-entradas-ya-v1](https://github.com/borysinho/cao-entradas-ya-v1), conservando su historial. Repositorio del equipo: [masterkof2021/proyecto-entradas-ya-hackers](https://github.com/masterkof2021/proyecto-entradas-ya-hackers).

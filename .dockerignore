@@ -1,0 +1,12 @@
+.git
+.local
+node_modules
+**/node_modules
+web/dist
+.env
+.env.*
+**/.env
+**/.env.*
+*.tar
+*.tar.gz
+**/*.log
