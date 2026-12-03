@@ -7,7 +7,8 @@ start "" "http://localhost:18080"
 popd
 exit /b 0
 :failed
-echo Revisa Docker Desktop y el mensaje anterior.
+echo Revisa el mensaje anterior. Docker Desktop debe estar activo.
+echo Si faltan imagenes, la primera construccion requiere Internet.
 pause
 popd
 exit /b 1

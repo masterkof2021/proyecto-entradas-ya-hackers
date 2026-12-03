@@ -2,7 +2,7 @@
 
 ## Tarea de imagenes Docker (ocho servicios)
 
-Cada servicio tiene su propio `Dockerfile`: `web/` y las siete carpetas de `services/`. Las ocho imagenes se construyen con `node scripts/docker-local.mjs build` y se ejecutan con `node scripts/docker-local.mjs start`. Tambien puedes abrir `INICIAR-DOCKER.cmd` en Windows. Requiere Docker Desktop en modo Linux y Node.js 24 en Windows para los scripts auxiliares.
+Cada servicio tiene su propio `Dockerfile`: `web/` y las siete carpetas de `services/`. Las ocho imagenes se construyen con `node scripts/docker-local.mjs build` y se ejecutan con `node scripts/docker-local.mjs start`. Tambien puedes abrir `INICIAR-DOCKER.cmd` en Windows: el arranque construye automaticamente las imagenes que falten y reutiliza las existentes. La primera construccion necesita Internet. Requiere Docker Desktop en modo Linux y Node.js 24 en Windows para los scripts auxiliares.
 
 Aplicacion Docker: http://localhost:18080. Mailpit Docker: http://localhost:18025. Consulta la [guia de Docker y comandos para clase](docs/docker-clase.md), que incluye los ocho comandos de construccion y ejemplos individuales de `docker run`. La solucion usa Dockerfiles y Docker CLI, sin Docker Compose.
 

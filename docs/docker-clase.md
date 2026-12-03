@@ -29,7 +29,7 @@ Abrir Docker Desktop y esperar a que el motor Linux este disponible. Desde Power
 node scripts/docker-local.mjs start
 ```
 
-O hacer doble clic en `INICIAR-DOCKER.cmd`. Se reutilizan las imagenes ya construidas; no se instala npm ni se compila al arrancar. Las migraciones se aplican dentro de cada backend antes de iniciar su servidor. Auth prepara las cuentas de prueba. El lanzador espera la salud de los ocho servicios y carga nueve eventos de demostracion de forma repetible.
+O hacer doble clic en `INICIAR-DOCKER.cmd`. Si faltan imagenes propias en el motor Docker seleccionado, el lanzador las construye desde sus Dockerfiles antes de arrancar. Esta primera construccion necesita Internet. En los siguientes arranques reutiliza las imagenes existentes sin instalar paquetes ni compilar de nuevo. Las migraciones se aplican dentro de cada backend antes de iniciar su servidor. Auth prepara las cuentas de prueba. El lanzador espera la salud de los ocho servicios y carga nueve eventos de demostracion de forma repetible.
 
 - Web: http://localhost:18080
 - Correos de prueba: http://localhost:18025
@@ -121,6 +121,8 @@ La web utiliza dos etapas: Node.js compila React y la imagen final Nginx sirve l
 Si se necesita, guardar las ocho imagenes en un archivo local con `docker save -o .local/entradasya-imagenes-v1.tar entradasya-hackers/web:v1 entradasya-hackers/auth:v1 entradasya-hackers/events:v1 entradasya-hackers/orders:v1 entradasya-hackers/payments:v1 entradasya-hackers/tickets:v1 entradasya-hackers/notifications:v1 entradasya-hackers/checkin:v1`. En el otro equipo: `docker load -i entradasya-imagenes-v1.tar`. Debe tener Docker en modo Linux, el repositorio y las imagenes de apoyo disponibles. El archivo de imagenes no incluye bases ni compras.
 
 ## Si algo falla
+
+Si aparece `pull access denied for entradasya-hackers/auth`, falta la imagen local: no es necesario iniciar sesion en Docker Hub. Las imagenes propias no estan publicadas alli. El lanzador actualizado las construye automaticamente. Tambien se pueden preparar manualmente con `node scripts/docker-local.mjs build` y luego `node scripts/docker-local.mjs start`. Un clon de GitHub contiene los Dockerfiles; las imagenes deben construirse o importarse en cada motor Docker.
 
 `docker info` debe mostrar el motor disponible. Si no, iniciar Docker Desktop. Usar `docker logs entradasya-hackers-NOMBRE` para ver un servicio. Si un puerto ya esta ocupado, detener solo el proceso o contenedor identificado que lo usa, o cambiar su publicacion al crearlo. El lanzador no elimina contenedores ajenos, redes ni volumenes globalmente.
 

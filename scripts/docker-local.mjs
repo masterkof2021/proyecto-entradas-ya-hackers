@@ -40,6 +40,22 @@ function assertOwned(current) {
   }
 }
 
+function buildImage(name) {
+  if (!services.includes(name)) throw new Error('Servicio desconocido: ' + name);
+  docker(['build', '-f', name === 'web' ? 'web/Dockerfile' : `services/${name}/Dockerfile`, '-t', image(name), '.']);
+}
+
+function ensureImages(targets) {
+  for (const name of targets) {
+    if (!services.includes(name)) throw new Error('Servicio desconocido: ' + name);
+  }
+  const missing = targets.filter(name => docker(['image', 'inspect', image(name)], { capture: true, optional: true }) === undefined);
+  if (!missing.length) return;
+  console.log(`Faltan imagenes locales: ${missing.join(', ')}. Se construiran desde los Dockerfiles del proyecto.`);
+  console.log('La primera construccion necesita Internet para descargar las bases y dependencias.');
+  for (const name of missing) buildImage(name);
+}
+
 function prepare() {
   mkdirSync(local, { recursive: true });
   const path = resolve(local, 'secrets.json');
@@ -98,7 +114,8 @@ function ensure(name, tag, options = [], args = []) {
     if (!current.State.Running) docker(['start', container(name)]);
     return;
   }
-  docker(['run', '-d', '--name', container(name), '--label', label,
+  // Las imagenes propias se construyen aqui; no se buscan en Docker Hub.
+  docker(['run', ...(services.includes(name) ? ['--pull=never'] : []), '-d', '--name', container(name), '--label', label,
     '--network', prefix, '--network-alias', name, ...options, tag, ...args]);
 }
 
@@ -149,18 +166,16 @@ async function main() {
   docker(['info', '--format', '{{.ServerVersion}}'], { capture: true });
   if (command === 'build') {
     const targets = name ? [name] : services;
-    for (const target of targets) {
-      if (!services.includes(target)) throw new Error('Servicio desconocido: ' + target);
-      docker(['build', '-f', target === 'web' ? 'web/Dockerfile' : `services/${target}/Dockerfile`, '-t', image(target), '.']);
-    }
+    for (const target of targets) buildImage(target);
   } else if (command === 'support') await support();
   else if (command === 'start') {
+    ensureImages(services);
     await support();
     for (const target of ['auth', 'events', 'payments', 'tickets', 'notifications', 'orders', 'checkin', 'web']) await runService(target);
     docker(['exec', '-e', `WEB_BASE_URL=${webUrl}`, container('events'), 'node', 'docker/seed-events.mjs']);
     console.log(`Aplicacion: ${webUrl}\nMailpit: http://localhost:18025`);
     status();
-  } else if (command === 'run') { await support(); await runService(name); }
+  } else if (command === 'run') { ensureImages([name]); await support(); await runService(name); }
   else if (command === 'stop') {
     for (const target of [...services, 'mailpit', 'postgres']) {
       const current = inspect(target);

@@ -4,14 +4,14 @@ Verificado el 3 de diciembre de 2026 en Docker Desktop, motor Linux 29.9.3, arqu
 
 | Servicio | Etiqueta | ID local de imagen | Tamano aproximado | Usuario | Salud |
 | --- | --- | --- | --- | --- | --- |
-| web | `entradasya-hackers/web:v1` | `cf3ff1f30e91` | 65.7 MB | nginx | healthy |
-| auth | `entradasya-hackers/auth:v1` | `0c89e94a59b8` | 287 MB | node | healthy |
-| events | `entradasya-hackers/events:v1` | `3adf0d2b21a3` | 287 MB | node | healthy |
-| orders | `entradasya-hackers/orders:v1` | `487774997875` | 287 MB | node | healthy |
-| payments | `entradasya-hackers/payments:v1` | `9c4f4ba78a27` | 287 MB | node | healthy |
-| tickets | `entradasya-hackers/tickets:v1` | `e1e364ff5153` | 287 MB | node | healthy |
-| notifications | `entradasya-hackers/notifications:v1` | `c346b966880a` | 287 MB | node | healthy |
-| checkin | `entradasya-hackers/checkin:v1` | `6d91c1dfd70b` | 287 MB | node | healthy |
+| web | `entradasya-hackers/web:v1` | `1d99d9be301d` | 99.5 MB | nginx | healthy |
+| auth | `entradasya-hackers/auth:v1` | `5a41ae108bb6` | 417 MB | node | healthy |
+| events | `entradasya-hackers/events:v1` | `a2a97dfef4af` | 417 MB | node | healthy |
+| orders | `entradasya-hackers/orders:v1` | `4800f4df284d` | 417 MB | node | healthy |
+| payments | `entradasya-hackers/payments:v1` | `ea8603487805` | 417 MB | node | healthy |
+| tickets | `entradasya-hackers/tickets:v1` | `4cb87f179fbe` | 417 MB | node | healthy |
+| notifications | `entradasya-hackers/notifications:v1` | `50dde9cd072e` | 417 MB | node | healthy |
+| checkin | `entradasya-hackers/checkin:v1` | `db6bb1dc42bd` | 417 MB | node | healthy |
 
 Los backends comparten capas de Node.js y dependencias; la suma de sus tamanos aparentes no representa el espacio exclusivo de cada imagen. PostgreSQL y Mailpit son apoyos adicionales con volumenes propios.
 
@@ -28,6 +28,8 @@ Tambien se ejecuto el comando individual `docker run` de auth de la guia: el con
 Se completo un ciclo `stop` y `start` del conjunto: los ocho servicios volvieron a estar saludables y se conservaron los nueve eventos publicados y los ingresos registrados durante las pruebas.
 
 ## Incidencias resueltas
+
+El motor Docker no tenia ninguna de las ocho imagenes propias. El lanzador actualizado detecto esa situacion, construyo las ocho imagenes desde el codigo y completo el arranque. La verificacion integral volvio a pasar. Un segundo arranque reutilizo las imagenes sin reconstruirlas. Las imagenes propias se ejecutan con `--pull=never` para evitar buscarlas por error en Docker Hub.
 
 Docker Desktop estaba detenido; se inicio el motor Linux. La imagen Nginx usa `/run/nginx.pid` de forma predeterminada; se ajusto su PID a `/tmp/nginx/nginx.pid` para ejecutar como `nginx` sin privilegios. Los servicios usan nombres DNS de la red Docker y escuchan en `0.0.0.0` dentro de su contenedor.
 
