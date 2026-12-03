@@ -1,5 +1,11 @@
 # EntradasYa
 
+## Imagenes optimizadas y medidas
+
+Las ocho imagenes usan compilacion por etapas y una etapa final `scratch`, con ejecutables y bibliotecas minimas. No incluyen shell, npm ni compiladores. El lanzador aplica usuario sin privilegios, disco de solo lectura, limites de recursos y volumenes persistentes. Se conservan los mismos comandos `INICIAR-DOCKER.cmd` y `DETENER-DOCKER.cmd`.
+
+Resultados medidos: capas comprimidas de 7.2 a 37.9 MB; arranque HTTP de 244 a 708 ms por servicio con las imagenes locales y dependencias disponibles. Docker Desktop muestra de 19.8 a 135.5 MB locales, incluyendo contenido comprimido y descomprimido. Consulta el [informe de optimizacion](docs/optimizacion-docker.md) y las [mediciones reproducibles](docs/mediciones-optimizacion.json) para comparar con la version anterior, conocer el alcance de produccion y repetir las pruebas.
+
 ## Tarea de imagenes Docker (ocho servicios)
 
 Cada servicio tiene su propio `Dockerfile`: `web/` y las siete carpetas de `services/`. Las ocho imagenes se construyen con `node scripts/docker-local.mjs build` y se ejecutan con `node scripts/docker-local.mjs start`. Tambien puedes abrir `INICIAR-DOCKER.cmd` en Windows: el arranque construye automaticamente las imagenes que falten y reutiliza las existentes. La primera construccion necesita Internet. Requiere Docker Desktop en modo Linux y Node.js 24 en Windows para los scripts auxiliares.

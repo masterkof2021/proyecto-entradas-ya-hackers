@@ -69,6 +69,8 @@ function prepare() {
   save('postgres', { POSTGRES_USER: 'entradasya', POSTGRES_DB: 'postgres', POSTGRES_PASSWORD: secrets.POSTGRES_PASSWORD });
   for (const name of backends) {
     const values = { HOST: '0.0.0.0', PORT: port(name), LOG_LEVEL: 'info' };
+    if (name !== 'notifications') values.MIGRATE_ON_START = '1';
+    if (name === 'auth') values.SEED_DEMO_AUTH = '1';
     if (name !== 'notifications') values.DATABASE_URL = `postgresql://${name}_app:${secrets[name.toUpperCase() + '_DB_PASSWORD']}@postgres:5432/${name}_db`;
     if (['auth', 'events', 'orders', 'tickets', 'checkin'].includes(name)) values.JWT_SECRET = secrets.JWT_SECRET;
     if (['events', 'payments', 'tickets', 'notifications'].includes(name)) values[name.toUpperCase() + '_ORDERS_TOKEN'] = secrets[name.toUpperCase() + '_ORDERS_TOKEN'];
@@ -95,7 +97,7 @@ async function healthy(name) {
     const state = inspect(name)?.State;
     if (state?.Health?.Status === 'healthy') return;
     if (state && !state.Running) throw new Error(`${container(name)} se detuvo. Consulta docker logs ${container(name)}.`);
-    await delay(1000);
+    await delay(200);
   }
   throw new Error(`Sin salud: ${container(name)}. Consulta docker logs ${container(name)}.`);
 }
@@ -115,7 +117,12 @@ function ensure(name, tag, options = [], args = []) {
     return;
   }
   // Las imagenes propias se construyen aqui; no se buscan en Docker Hub.
-  docker(['run', ...(services.includes(name) ? ['--pull=never'] : []), '-d', '--name', container(name), '--label', label,
+  const hardened = services.includes(name) ? [
+    '--pull=never', '--read-only', '--cap-drop=ALL', '--security-opt', 'no-new-privileges',
+    '--tmpfs', '/tmp:rw,noexec,nosuid,size=32m,mode=1777', '--pids-limit', '128',
+    '--memory', name === 'web' ? '64m' : name === 'events' ? '512m' : '256m', '--cpus', '1',
+  ] : [];
+  docker(['run', ...hardened, '-d', '--name', container(name), '--label', label,
     '--network', prefix, '--network-alias', name, ...options, tag, ...args]);
 }
 
@@ -171,7 +178,8 @@ async function main() {
   else if (command === 'start') {
     ensureImages(services);
     await support();
-    for (const target of ['auth', 'events', 'payments', 'tickets', 'notifications', 'orders', 'checkin', 'web']) await runService(target);
+    await Promise.all(backends.map(runService));
+    await runService('web');
     docker(['exec', '-e', `WEB_BASE_URL=${webUrl}`, container('events'), 'node', 'docker/seed-events.mjs']);
     console.log(`Aplicacion: ${webUrl}\nMailpit: http://localhost:18025`);
     status();

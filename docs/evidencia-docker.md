@@ -1,4 +1,6 @@
-# Evidencia de imagenes y contenedores
+# Evidencia inicial de imagenes y contenedores
+
+Este registro corresponde a la version previa a la optimizacion. La evidencia y medidas de las imagenes actuales estan en [optimizacion-docker.md](optimizacion-docker.md) y [mediciones-optimizacion.json](mediciones-optimizacion.json).
 
 Verificado el 3 de diciembre de 2026 en Docker Desktop, motor Linux 29.9.3, arquitectura amd64.
 

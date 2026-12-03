@@ -10,3 +10,15 @@ web/dist
 *.tar
 *.tar.gz
 **/*.log
+.build
+docs/*.md
+docs/diagramas
+**/README.md
+.github
+.vscode
+.idea
+**/*.test.*
+**/*.spec.*
+**/*.map
+**/tests
+**/Dockerfile

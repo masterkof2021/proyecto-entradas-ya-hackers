@@ -1,23 +1,28 @@
-# Construir desde la raiz: docker build -f services/tickets/Dockerfile -t entradasya-hackers/tickets:v1 .
-FROM node:24.20.0-bookworm-slim AS dependencies
-WORKDIR /app
+# syntax=docker/dockerfile:1
+# Contexto: raiz del repositorio. Runtime sin shell, npm ni herramientas de compilacion.
+FROM node:24.20.0-alpine3.23@sha256:0388af2af070cd4736a1567cfed02469ba117848845b4165d87a333edb53d2ca AS build
+WORKDIR /src
 COPY package.json package-lock.json ./
-RUN npm ci --omit=dev && npm cache clean --force
-
-FROM node:24.20.0-bookworm-slim
-WORKDIR /app
-ENV NODE_ENV=production HOST=0.0.0.0 PORT=3005 LOG_LEVEL=info
-COPY --from=dependencies /app/node_modules ./node_modules
-COPY package.json ./
+RUN --mount=type=cache,target=/root/.npm npm ci --include=dev
 COPY shared ./shared
+COPY services ./services
+COPY docker/build-backend.mjs docker/runtime-entry.mjs docker/healthcheck.mjs docker/seed-events.mjs ./docker/
 COPY docs/openapi.yaml ./docs/openapi.yaml
-COPY scripts/service.ts ./scripts/service.ts
-COPY docker/service-entrypoint.sh ./docker/service-entrypoint.sh
-COPY services/tickets ./services/tickets
-RUN mkdir -p /data/images /data/pdf && chown -R node:node /data
+RUN node docker/build-backend.mjs tickets
+
+FROM alpine:3.23@sha256:469c9ea410b9215eaee7976ba6c0639039b444be8e5d638f7abbada189971eb2 AS runtime-files
+RUN apk upgrade --no-cache && apk add --no-cache 'nodejs~24' ca-certificates
+COPY docker/minimal-rootfs.sh /minimal-rootfs.sh
+RUN sh /minimal-rootfs.sh /usr/bin/node
+
+FROM scratch
+COPY --from=runtime-files /rootfs/ /
+WORKDIR /app
+COPY --from=build /src/.build/output/ /app/
+ENV PATH=/usr/bin NODE_ENV=production HOST=0.0.0.0 PORT=3005 LOG_LEVEL=info
 USER node
 EXPOSE 3005
-HEALTHCHECK --interval=10s --timeout=4s --start-period=30s --retries=5 \
-  CMD node -e "fetch('http://127.0.0.1:'+process.env.PORT+'/health',{signal:AbortSignal.timeout(2500)}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
-ENTRYPOINT ["sh", "docker/service-entrypoint.sh"]
-CMD ["tickets"]
+HEALTHCHECK --interval=30s --timeout=3s --start-period=2s --start-interval=250ms --retries=3 \
+  CMD ["/usr/bin/node", "/app/healthcheck.mjs"]
+ENTRYPOINT ["/usr/bin/node", "/app/scripts/service.mjs"]
+CMD ["start"]

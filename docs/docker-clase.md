@@ -1,5 +1,7 @@
 # Ocho imagenes Docker para clase
 
+Las imagenes actuales estan optimizadas mediante bundles por servicio y un runtime minimo sin shell. El [informe de optimizacion](optimizacion-docker.md) contiene los tamanos, los tiempos, las pruebas y el analisis de vulnerabilidades de la version actual. El comando de arranque mantiene los puertos de esta guia.
+
 La [evidencia de verificacion](evidencia-docker.md) registra las imagenes construidas y las pruebas realizadas.
 
 ## Entrega
@@ -114,7 +116,7 @@ Las cuentas de demostracion son `organizador@example.test` y `portero@example.te
 
 `FROM` selecciona la imagen base; `WORKDIR` define la carpeta de trabajo; `COPY` incorpora archivos; `RUN` instala o compila durante la construccion. `USER` selecciona un usuario sin privilegios. `EXPOSE` documenta el puerto interno; la publicacion hacia Windows se hace con `docker run -p PUERTO_LOCAL:PUERTO_INTERNO`. `ENTRYPOINT` y `CMD` definen el arranque del contenedor. `HEALTHCHECK` verifica si puede atender solicitudes.
 
-La web utiliza dos etapas: Node.js compila React y la imagen final Nginx sirve los estaticos. Los backends usan Node.js 24 con soporte TypeScript y dependencias de produccion del lockfile. Cada imagen copia solo el codigo del servicio correspondiente, ademas de los modulos y contratos compartidos. `.dockerignore` excluye los datos locales, secretos y dependencias de Windows/WSL del contexto de construccion.
+Cada Dockerfile utiliza etapas de compilacion, preparacion del runtime e imagen final `FROM scratch`. La web contiene Nginx y React compilado. Cada backend contiene Node.js minimo y un bundle ESM minificado con validadores OpenAPI precompilados. Solo events incluye sharp nativo y solo tickets los datos de fuentes PDF. No se copian el compilador TypeScript, npm ni una shell. `.dockerignore` y las copias especificas reducen el contexto y las capas. El lanzador de la demo habilita explicitamente las migraciones al arrancar y las cuentas ficticias; un despliegue real debe usar configuracion y secretos propios, como detalla el informe.
 
 ## Llevar las imagenes a otro equipo sin reconstruir
 

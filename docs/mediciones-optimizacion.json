@@ -1,0 +1,408 @@
+{
+  "baseline": {
+    "variant": "baseline",
+    "date": "2026-12-03T21:25:53.133Z",
+    "samplesPerService": 3,
+    "method": "Tiempo desde invocar docker start hasta el primer /health HTTP 200; dependencias disponibles, imagen ya local. Incluye Docker CLI, motor, proceso, migracion local y consulta real de salud.",
+    "services": [
+      {
+        "name": "web",
+        "imageId": "sha256:1d99d9be301d6eaaf463185347ebc7b7364e1bd145f07a5f6f955f3b563615e8",
+        "imageBytes": 99490803,
+        "startupSamplesMs": [
+          376,
+          315,
+          259
+        ],
+        "startupMedianMs": 315,
+        "healthMedianMs": 1.03
+      },
+      {
+        "name": "auth",
+        "imageId": "sha256:5a41ae108bb6b4cf0075cfb6df97bec5168adb022207df7f2b263d4757cc0691",
+        "imageBytes": 417204598,
+        "startupSamplesMs": [
+          1260,
+          1123,
+          1126
+        ],
+        "startupMedianMs": 1126,
+        "healthMedianMs": 1.48
+      },
+      {
+        "name": "events",
+        "imageId": "sha256:a2a97dfef4af302319c297cf65b1dced5bbc89e07dabadb681168457190244b1",
+        "imageBytes": 417237405,
+        "startupSamplesMs": [
+          833,
+          781,
+          855
+        ],
+        "startupMedianMs": 833,
+        "healthMedianMs": 9.54
+      },
+      {
+        "name": "orders",
+        "imageId": "sha256:4800f4df284d944137036940fd7d16c2876bdbc26393842a91ec3dcaab4fd22a",
+        "imageBytes": 417210711,
+        "startupSamplesMs": [
+          930,
+          767,
+          753
+        ],
+        "startupMedianMs": 767,
+        "healthMedianMs": 2.82
+      },
+      {
+        "name": "payments",
+        "imageId": "sha256:ea86034878057a8fe5d739d39dcf0d2693c5efed272f2d622c8476287f286533",
+        "imageBytes": 417200029,
+        "startupSamplesMs": [
+          805,
+          807,
+          757
+        ],
+        "startupMedianMs": 805,
+        "healthMedianMs": 1.4
+      },
+      {
+        "name": "tickets",
+        "imageId": "sha256:4cb87f179fbe2b1a8f56e9590894dbbe930b79e721b4c6b5e1a8979bc7469b76",
+        "imageBytes": 417205341,
+        "startupSamplesMs": [
+          1126,
+          839,
+          839
+        ],
+        "startupMedianMs": 839,
+        "healthMedianMs": 2.72
+      },
+      {
+        "name": "notifications",
+        "imageId": "sha256:50dde9cd072e03b0ffb45525ed93d745c8d3bba5a1309993f1b6eef4c2066618",
+        "imageBytes": 417195748,
+        "startupSamplesMs": [
+          685,
+          736,
+          609
+        ],
+        "startupMedianMs": 685,
+        "healthMedianMs": 2.78
+      },
+      {
+        "name": "checkin",
+        "imageId": "sha256:db6bb1dc42bd78dc6fb068368ff3f4633146ffbaf4d828ad6b905c81e7d71c2f",
+        "imageBytes": 417200117,
+        "startupSamplesMs": [
+          739,
+          785,
+          742
+        ],
+        "startupMedianMs": 742,
+        "healthMedianMs": 1.89
+      }
+    ]
+  },
+  "optimized": {
+    "variant": "optimized",
+    "date": "2026-12-03T21:43:19.931Z",
+    "samplesPerService": 3,
+    "method": "Tiempo desde invocar docker start hasta el primer /health HTTP 200; dependencias disponibles, imagen ya local. Incluye Docker CLI, motor, proceso, migracion local y consulta real de salud.",
+    "services": [
+      {
+        "name": "web",
+        "imageId": "sha256:6fd7d356162c6ec8ddd0212ebb1515b1f0fbc53f5b6fe6eeeed791330a4d32de",
+        "imageBytes": 19753776,
+        "startupSamplesMs": [
+          314,
+          244,
+          240
+        ],
+        "startupMedianMs": 244,
+        "healthMedianMs": 1.24
+      },
+      {
+        "name": "auth",
+        "imageId": "sha256:c950535c7d47327c14fbacd51fcc49d000e964f4369e198fd1b3a6578844064e",
+        "imageBytes": 105809451,
+        "startupSamplesMs": [
+          473,
+          477,
+          479
+        ],
+        "startupMedianMs": 477,
+        "healthMedianMs": 1.86,
+        "processStartupMs": 235
+      },
+      {
+        "name": "events",
+        "imageId": "sha256:a5f9002ca430114ec888b70f10bed676a719c668fe579ebf96b5cdb46189b080",
+        "imageBytes": 135533764,
+        "startupSamplesMs": [
+          532,
+          777,
+          654
+        ],
+        "startupMedianMs": 654,
+        "healthMedianMs": 2.54,
+        "processStartupMs": 408
+      },
+      {
+        "name": "orders",
+        "imageId": "sha256:8a72bb9ef9cf98577a355abe69973c58b829ddf1ebabe3ac4355a2b0020297e1",
+        "imageBytes": 105815793,
+        "startupSamplesMs": [
+          514,
+          516,
+          454
+        ],
+        "startupMedianMs": 514,
+        "healthMedianMs": 1.94,
+        "processStartupMs": 234
+      },
+      {
+        "name": "payments",
+        "imageId": "sha256:6f0a6f046de8871c9518b28f199af5851b964381625a57a5d92a0a3f1be15438",
+        "imageBytes": 105809665,
+        "startupSamplesMs": [
+          453,
+          467,
+          479
+        ],
+        "startupMedianMs": 467,
+        "healthMedianMs": 3.16,
+        "processStartupMs": 249
+      },
+      {
+        "name": "tickets",
+        "imageId": "sha256:287c86f2fb56216be2a24175d75e07512b817e24946f9ecb565214b679b7f907",
+        "imageBytes": 107932084,
+        "startupSamplesMs": [
+          797,
+          696,
+          708
+        ],
+        "startupMedianMs": 708,
+        "healthMedianMs": 3.57,
+        "processStartupMs": 424
+      },
+      {
+        "name": "notifications",
+        "imageId": "sha256:5a10c2296c63aad705baf9f0f98bd65ab0d0a2113c2a3af265d35e2a1b98de8a",
+        "imageBytes": 105809445,
+        "startupSamplesMs": [
+          470,
+          438,
+          431
+        ],
+        "startupMedianMs": 438,
+        "healthMedianMs": 2.54,
+        "processStartupMs": 213
+      },
+      {
+        "name": "checkin",
+        "imageId": "sha256:f51a4f1a99945aea0e3226ae427a90b2788c79d96a353be3e6d9a3fbd2bf0936",
+        "imageBytes": 105809990,
+        "startupSamplesMs": [
+          495,
+          509,
+          461
+        ],
+        "startupMedianMs": 495,
+        "healthMedianMs": 2.33,
+        "processStartupMs": 231
+      }
+    ]
+  },
+  "security": {
+    "date": "2026-12-03T21:43:50.824Z",
+    "scanner": "aquasec/trivy:0.77.0",
+    "network": "none",
+    "summary": [
+      {
+        "service": "web",
+        "compressedLayerBytes": 7151254,
+        "uncompressedLayerBytes": 12426752,
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "MEDIUM": 0,
+        "LOW": 0,
+        "UNKNOWN": 0,
+        "targets": [
+          "/work/image.tar (alpine 3.23.8)"
+        ]
+      },
+      {
+        "service": "auth",
+        "compressedLayerBytes": 29133419,
+        "uncompressedLayerBytes": 76542464,
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "MEDIUM": 0,
+        "LOW": 0,
+        "UNKNOWN": 0,
+        "targets": [
+          "/work/image.tar (alpine 3.23.8)",
+          "Node.js"
+        ]
+      },
+      {
+        "service": "events",
+        "compressedLayerBytes": 37898499,
+        "uncompressedLayerBytes": 97174016,
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "MEDIUM": 0,
+        "LOW": 0,
+        "UNKNOWN": 0,
+        "targets": [
+          "/work/image.tar (alpine 3.23.8)",
+          "Node.js"
+        ]
+      },
+      {
+        "service": "orders",
+        "compressedLayerBytes": 29135665,
+        "uncompressedLayerBytes": 76547584,
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "MEDIUM": 0,
+        "LOW": 0,
+        "UNKNOWN": 0,
+        "targets": [
+          "/work/image.tar (alpine 3.23.8)",
+          "Node.js"
+        ]
+      },
+      {
+        "service": "payments",
+        "compressedLayerBytes": 29133633,
+        "uncompressedLayerBytes": 76541952,
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "MEDIUM": 0,
+        "LOW": 0,
+        "UNKNOWN": 0,
+        "targets": [
+          "/work/image.tar (alpine 3.23.8)",
+          "Node.js"
+        ]
+      },
+      {
+        "service": "tickets",
+        "compressedLayerBytes": 29535732,
+        "uncompressedLayerBytes": 78252544,
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "MEDIUM": 0,
+        "LOW": 0,
+        "UNKNOWN": 0,
+        "targets": [
+          "/work/image.tar (alpine 3.23.8)",
+          "Node.js"
+        ]
+      },
+      {
+        "service": "notifications",
+        "compressedLayerBytes": 29133421,
+        "uncompressedLayerBytes": 76541440,
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "MEDIUM": 0,
+        "LOW": 0,
+        "UNKNOWN": 0,
+        "targets": [
+          "/work/image.tar (alpine 3.23.8)",
+          "Node.js"
+        ]
+      },
+      {
+        "service": "checkin",
+        "compressedLayerBytes": 29133958,
+        "uncompressedLayerBytes": 76542464,
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "MEDIUM": 0,
+        "LOW": 0,
+        "UNKNOWN": 0,
+        "targets": [
+          "/work/image.tar (alpine 3.23.8)",
+          "Node.js"
+        ]
+      }
+    ]
+  },
+  "verification": {
+    "checkedAt": "2026-12-03T21:43:16.652Z",
+    "images": [
+      {
+        "service": "web",
+        "tag": "entradasya-hackers/web:v1",
+        "id": "sha256:6fd7d356162c6ec8ddd0212ebb1515b1f0fbc53f5b6fe6eeeed791330a4d32de",
+        "sizeBytes": 19753776,
+        "user": "nginx",
+        "health": "healthy"
+      },
+      {
+        "service": "auth",
+        "tag": "entradasya-hackers/auth:v1",
+        "id": "sha256:c950535c7d47327c14fbacd51fcc49d000e964f4369e198fd1b3a6578844064e",
+        "sizeBytes": 105809451,
+        "user": "node",
+        "health": "healthy"
+      },
+      {
+        "service": "events",
+        "tag": "entradasya-hackers/events:v1",
+        "id": "sha256:a5f9002ca430114ec888b70f10bed676a719c668fe579ebf96b5cdb46189b080",
+        "sizeBytes": 135533764,
+        "user": "node",
+        "health": "healthy"
+      },
+      {
+        "service": "orders",
+        "tag": "entradasya-hackers/orders:v1",
+        "id": "sha256:8a72bb9ef9cf98577a355abe69973c58b829ddf1ebabe3ac4355a2b0020297e1",
+        "sizeBytes": 105815793,
+        "user": "node",
+        "health": "healthy"
+      },
+      {
+        "service": "payments",
+        "tag": "entradasya-hackers/payments:v1",
+        "id": "sha256:6f0a6f046de8871c9518b28f199af5851b964381625a57a5d92a0a3f1be15438",
+        "sizeBytes": 105809665,
+        "user": "node",
+        "health": "healthy"
+      },
+      {
+        "service": "tickets",
+        "tag": "entradasya-hackers/tickets:v1",
+        "id": "sha256:287c86f2fb56216be2a24175d75e07512b817e24946f9ecb565214b679b7f907",
+        "sizeBytes": 107932084,
+        "user": "node",
+        "health": "healthy"
+      },
+      {
+        "service": "notifications",
+        "tag": "entradasya-hackers/notifications:v1",
+        "id": "sha256:5a10c2296c63aad705baf9f0f98bd65ab0d0a2113c2a3af265d35e2a1b98de8a",
+        "sizeBytes": 105809445,
+        "user": "node",
+        "health": "healthy"
+      },
+      {
+        "service": "checkin",
+        "tag": "entradasya-hackers/checkin:v1",
+        "id": "sha256:f51a4f1a99945aea0e3226ae427a90b2788c79d96a353be3e6d9a3fbd2bf0936",
+        "sizeBytes": 105809990,
+        "user": "node",
+        "health": "healthy"
+      }
+    ],
+    "checks": [
+      "Ocho imagenes distintas y contenedores saludables, sin ejecutar la aplicacion como root.",
+      "Nginx y React, registro y roles, compra y pago, idempotencia, PDF con imagen QR, correo en Mailpit, ingreso unico y liberacion de cupos por pago rechazado."
+    ]
+  }
+}

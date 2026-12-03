@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 const base = 'http://localhost:18080';
 const names = ['web','auth','events','orders','payments','tickets','notifications','checkin'];
@@ -29,6 +29,9 @@ async function main() {
     assert.equal(instance.State.Health.Status, 'healthy', name);
     assert.equal(instance.Image, item.Id, name + ': imagen vigente');
     assert.equal(item.Config.User, name === 'web' ? 'nginx' : 'node');
+    assert.equal(instance.HostConfig.ReadonlyRootfs,true,name+': sistema de archivos de solo lectura');
+    assert.ok(instance.HostConfig.CapDrop.includes('ALL'),name+': sin capacidades extra');
+    assert.ok(instance.HostConfig.SecurityOpt.includes('no-new-privileges'),name+': sin escalada de privilegios');
     const health = await fetch(`http://localhost:${index === 0 ? 18080 : 13000 + index}/health`);
     assert.equal(health.status, 200, name + ': salud desde Windows');
     evidence.images.push({ service:name, tag, id:item.Id, sizeBytes:item.Size, user:item.Config.User, health:'healthy' });
@@ -43,18 +46,28 @@ async function main() {
   const login = email => request('/api/auth/login', {body:{email,password:'demo-entradasya'}});
   const organizer = await login('organizador@example.test');
   const gate = await login('portero@example.test');
+  const uploaded=await request('/api/events/images',{token:organizer.token,status:201,
+    body:{content:readFileSync('web/public/concierto.webp').toString('base64')}});
+  const cover=await fetch(base+uploaded.imagePath);
+  assert.equal(cover.status,200);
+  assert.match(cover.headers.get('content-type'),/image\/webp/);
+  const imageBytes=Buffer.from(await cover.arrayBuffer());
+  assert.equal(imageBytes.subarray(0,4).toString(),'RIFF');
+  assert.equal(imageBytes.subarray(8,12).toString(),'WEBP');
   const email = `docker-${randomUUID()}@example.test`;
+  await request('/api/auth/register', {body:{name:'Invalido',email,password:'demo-docker-2026',role:'organizador'},status:400});
   await request('/api/auth/register', {body:{name:'Prueba Docker',email,password:'demo-docker-2026'},status:201});
   const client = await request('/api/auth/login', {body:{email,password:'demo-docker-2026'}});
   const event = await request('/api/events', {token:organizer.token,body:{
     name:'Verificacion Docker',date:new Date(Date.now()+7*86400000).toISOString(),venue:'Laboratorio local',
-    imageUrl:base+'/concierto.webp',description:'Evento para verificar las ocho imagenes; se cancela al finalizar.',
+    imageUrl:base+uploaded.imagePath,description:'Evento para verificar las ocho imagenes; se cancela al finalizar.',
   },status:201});
   const sector = await request(`/api/events/${event.id}/sectors`, {token:organizer.token,body:{name:'General',unitPriceMinor:7500,capacity:2},status:201});
   const setStatus = status => request(`/api/events/${event.id}/status`, {method:'PUT',token:organizer.token,body:{status}});
   cleanup = () => setStatus('cancelled');
   await setStatus('published');
   const selection = {eventId:event.id,sectorId:sector.id,quantity:1,recipientEmail:email};
+  for(const quantity of [0,7,1.5]) await request('/api/orders',{token:client.token,key:randomUUID(),body:{...selection,quantity,paymentCode:'1234'},status:400});
   const key = randomUUID();
   const buy = (paymentCode, idempotencyKey = randomUUID(), status = 200) => request('/api/orders', {token:client.token,key:idempotencyKey,body:{...selection,paymentCode},status});
   const order = await buy('1234',key);
@@ -74,8 +87,9 @@ async function main() {
   writeFileSync('.local/docker/verification-ticket.pdf',pdf);
   // El test obtiene el codigo de su propia entrada dentro de tickets para
   // ejercitar checkin. No publica el codigo ni las credenciales en la evidencia.
-  const code = docker(['exec','entradasya-hackers-tickets','node','--input-type=module','-e',
-    "import pg from 'pg'; const p=new pg.Pool({connectionString:process.env.DATABASE_URL}); try { const r=await p.query('SELECT code FROM tickets WHERE id=$1',[process.argv[1]]); console.log(r.rows[0].code); } finally {await p.end();}",ticket.id]);
+  assert.match(ticket.id,/^[a-f0-9-]{36}$/);
+  const code = docker(['exec','entradasya-hackers-postgres','psql','-X','-U','entradasya','-d','tickets_db','-At','-c',
+    `SELECT code FROM tickets WHERE id='${ticket.id}'`]);
   const scan = () => request('/api/checkins',{token:gate.token,body:{eventId:event.id,code}});
   assert.equal((await scan()).allowed,true);
   assert.equal((await scan()).reason,'ALREADY_USED');

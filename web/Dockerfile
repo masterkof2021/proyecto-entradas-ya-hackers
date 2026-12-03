@@ -1,21 +1,31 @@
-# Construir desde la raiz: docker build -f web/Dockerfile -t entradasya-hackers/web:v1 .
-FROM node:24.20.0-bookworm-slim AS build
+# syntax=docker/dockerfile:1
+FROM node:24.20.0-alpine3.23@sha256:0388af2af070cd4736a1567cfed02469ba117848845b4165d87a333edb53d2ca AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci
+RUN --mount=type=cache,target=/root/.npm npm ci --include=dev
 COPY tsconfig.json ./
 COPY shared ./shared
 COPY scripts/build-web.ts ./scripts/build-web.ts
 COPY web ./web
 RUN npm run build:web
 
-FROM nginx:1.28-alpine
-COPY web/nginx.docker.conf /etc/nginx/conf.d/default.conf
+FROM alpine:3.23@sha256:469c9ea410b9215eaee7976ba6c0639039b444be8e5d638f7abbada189971eb2 AS runtime-files
+RUN apk upgrade --no-cache && apk add --no-cache 'nginx~1.28' ca-certificates gcc musl-dev
+COPY docker/http-health.c /http-health.c
+RUN cc -Os -static -s -o /usr/bin/http-health /http-health.c
+COPY docker/minimal-rootfs.sh /minimal-rootfs.sh
+RUN sh /minimal-rootfs.sh /usr/sbin/nginx /usr/bin/http-health \
+    && mkdir -p /rootfs/etc/nginx \
+    && cp /etc/nginx/mime.types /rootfs/etc/nginx/mime.types
+
+FROM scratch
+COPY --from=runtime-files /rootfs/ /
+COPY web/nginx.docker.conf /etc/nginx/default.conf
+COPY web/nginx.production.conf /etc/nginx/nginx.conf
 COPY --from=build /app/web/dist /usr/share/nginx/html
-RUN mkdir -p /tmp/nginx && chown -R nginx:nginx /tmp/nginx /var/cache/nginx /var/log/nginx /etc/nginx/conf.d \
-    && sed -i -e 's@^pid[[:space:]].*;@pid /tmp/nginx/nginx.pid;@' -e '/^user[[:space:]]/d' /etc/nginx/nginx.conf
 USER nginx
 EXPOSE 8080
-HEALTHCHECK --interval=10s --timeout=4s --start-period=10s --retries=5 \
-  CMD wget -q -O /dev/null http://127.0.0.1:8080/health || exit 1
-CMD ["nginx", "-g", "daemon off;"]
+HEALTHCHECK --interval=30s --timeout=3s --start-period=2s --start-interval=250ms --retries=3 \
+  CMD ["/usr/bin/http-health"]
+ENTRYPOINT ["/usr/sbin/nginx"]
+CMD ["-g", "daemon off;"]
