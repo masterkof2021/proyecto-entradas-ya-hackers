@@ -333,11 +333,11 @@
     ]
   },
   "verification": {
-    "checkedAt": "2026-12-03T21:43:16.652Z",
+    "checkedAt": "2026-12-04T12:10:21.928Z",
     "images": [
       {
         "service": "web",
-        "tag": "entradasya-hackers/web:v1",
+        "tag": "eya-win-web:local",
         "id": "sha256:6fd7d356162c6ec8ddd0212ebb1515b1f0fbc53f5b6fe6eeeed791330a4d32de",
         "sizeBytes": 19753776,
         "user": "nginx",
@@ -345,7 +345,7 @@
       },
       {
         "service": "auth",
-        "tag": "entradasya-hackers/auth:v1",
+        "tag": "eya-win-auth:local",
         "id": "sha256:c950535c7d47327c14fbacd51fcc49d000e964f4369e198fd1b3a6578844064e",
         "sizeBytes": 105809451,
         "user": "node",
@@ -353,7 +353,7 @@
       },
       {
         "service": "events",
-        "tag": "entradasya-hackers/events:v1",
+        "tag": "eya-win-events:local",
         "id": "sha256:a5f9002ca430114ec888b70f10bed676a719c668fe579ebf96b5cdb46189b080",
         "sizeBytes": 135533764,
         "user": "node",
@@ -361,7 +361,7 @@
       },
       {
         "service": "orders",
-        "tag": "entradasya-hackers/orders:v1",
+        "tag": "eya-win-orders:local",
         "id": "sha256:8a72bb9ef9cf98577a355abe69973c58b829ddf1ebabe3ac4355a2b0020297e1",
         "sizeBytes": 105815793,
         "user": "node",
@@ -369,7 +369,7 @@
       },
       {
         "service": "payments",
-        "tag": "entradasya-hackers/payments:v1",
+        "tag": "eya-win-payments:local",
         "id": "sha256:6f0a6f046de8871c9518b28f199af5851b964381625a57a5d92a0a3f1be15438",
         "sizeBytes": 105809665,
         "user": "node",
@@ -377,7 +377,7 @@
       },
       {
         "service": "tickets",
-        "tag": "entradasya-hackers/tickets:v1",
+        "tag": "eya-win-tickets:local",
         "id": "sha256:287c86f2fb56216be2a24175d75e07512b817e24946f9ecb565214b679b7f907",
         "sizeBytes": 107932084,
         "user": "node",
@@ -385,7 +385,7 @@
       },
       {
         "service": "notifications",
-        "tag": "entradasya-hackers/notifications:v1",
+        "tag": "eya-win-notifications:local",
         "id": "sha256:5a10c2296c63aad705baf9f0f98bd65ab0d0a2113c2a3af265d35e2a1b98de8a",
         "sizeBytes": 105809445,
         "user": "node",
@@ -393,7 +393,7 @@
       },
       {
         "service": "checkin",
-        "tag": "entradasya-hackers/checkin:v1",
+        "tag": "eya-win-checkin:local",
         "id": "sha256:f51a4f1a99945aea0e3226ae427a90b2788c79d96a353be3e6d9a3fbd2bf0936",
         "sizeBytes": 105809990,
         "user": "node",

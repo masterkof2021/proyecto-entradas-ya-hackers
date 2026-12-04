@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
+import { imageName as image, containerName as container, supportImages } from './docker-names.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const local = resolve(root, '.local/docker');
@@ -11,8 +12,6 @@ const backends = ['auth', 'events', 'orders', 'payments', 'tickets', 'notificati
 const services = ['web', ...backends];
 const prefix = 'entradasya-hackers';
 const label = 'com.entradasya.project=hackers';
-const image = name => `${prefix}/${name}:v1`;
-const container = name => `${prefix}-${name}`;
 const port = name => 3001 + backends.indexOf(name);
 const webUrl = 'http://localhost:18080';
 
@@ -107,8 +106,9 @@ function ensure(name, tag, options = [], args = []) {
   if (current) {
     assertOwned(current);
     const desired = docker(['image', 'inspect', tag, '--format', '{{.Id}}'], { capture: true, optional: true });
-    if (desired && current.Image !== desired) {
-      docker(['rm', '-f', container(name)]);
+    if (desired && (current.Image !== desired || current.Config.Image !== tag)) {
+      if (current.State.Running) docker(['stop', container(name)]);
+      docker(['rm', container(name)]);
       current = undefined;
     }
   }
@@ -128,10 +128,16 @@ function ensure(name, tag, options = [], args = []) {
 
 async function support() {
   const secrets = prepare();
+  for (const [name, source] of Object.entries(supportImages)) {
+    if (docker(['image', 'inspect', image(name)], { capture: true, optional: true }) === undefined) {
+      if (docker(['image', 'inspect', source], { capture: true, optional: true }) === undefined) docker(['pull', source]);
+      docker(['tag', source, image(name)]);
+    }
+  }
   if (docker(['network', 'inspect', prefix], { capture: true, optional: true }) === undefined) {
     docker(['network', 'create', '--label', label, prefix]);
   }
-  ensure('postgres', 'postgres:16-bookworm', [
+  ensure('postgres', image('postgres'), [
     '--env-file', resolve(local, 'postgres.env'), '--mount', `type=volume,src=${prefix}-postgres,dst=/var/lib/postgresql/data`,
     '--health-cmd', 'pg_isready -h 127.0.0.1 -U entradasya -d postgres', '--health-interval', '3s', '--health-retries', '20',
   ]);
@@ -141,7 +147,7 @@ ALTER ROLE ${n}_app WITH PASSWORD '${secrets[n.toUpperCase() + '_DB_PASSWORD']}'
 SELECT 'CREATE DATABASE ${n}_db OWNER ${n}_app' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname='${n}_db') \\gexec
 REVOKE CONNECT ON DATABASE ${n}_db FROM PUBLIC;`).join('\n');
   docker(['exec', '-i', container('postgres'), 'psql', '-X', '-q', '-U', 'entradasya', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1'], { input: sql + '\n' });
-  ensure('mailpit', 'axllent/mailpit:v1.33.1', [
+  ensure('mailpit', image('mailpit'), [
     '-p', '127.0.0.1:18025:8025', '--mount', `type=volume,src=${prefix}-mailpit,dst=/data`,
     '-e', 'MP_DATABASE=/data/mailpit.db', '-e', 'MP_DISABLE_VERSION_CHECK=true',
   ]);
@@ -164,7 +170,7 @@ async function runService(name) {
 
 function status() {
   docker(['ps', '-a', '--filter', `label=${label}`, '--format', 'table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}']);
-  docker(['image', 'ls', '--filter', 'reference=entradasya-hackers/*:v1', '--format', 'table {{.Repository}}\t{{.Tag}}\t{{.ID}}\t{{.Size}}']);
+  docker(['image', 'ls', '--filter', 'reference=eya-win-*:local', '--format', 'table {{.Repository}}\t{{.Tag}}\t{{.ID}}\t{{.Size}}']);
 }
 
 async function main() {

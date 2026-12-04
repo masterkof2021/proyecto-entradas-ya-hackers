@@ -29,7 +29,7 @@ function layerSizes(path){
   return {compressedLayerBytes:layers.reduce((sum,b)=>sum+b.length,0),uncompressedLayerBytes:layers.reduce((sum,b)=>sum+(b[0]===31&&b[1]===139?gunzipSync(b).length:b.length),0)};
 }
 for(const name of ['web','auth','events','orders','payments','tickets','notifications','checkin']){
-  docker(['save','-o',resolve(dir,'image.tar'),`entradasya-hackers/${name}:v1`]);
+  docker(['save','-o',resolve(dir,'image.tar'),`eya-win-${name}:local`]);
   const sizes=layerSizes(resolve(dir,'image.tar'));
   // Sin red y sin socket Docker: el escaner solo lee el archivo local y la DB.
   docker(['run','--rm','--network','none',

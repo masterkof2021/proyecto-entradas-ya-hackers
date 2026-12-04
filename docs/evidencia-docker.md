@@ -2,6 +2,8 @@
 
 Este registro corresponde a la version previa a la optimizacion. La evidencia y medidas de las imagenes actuales estan en [optimizacion-docker.md](optimizacion-docker.md) y [mediciones-optimizacion.json](mediciones-optimizacion.json).
 
+Las etiquetas de esta tabla son historicas. Desde el 4 de diciembre de 2026 las imagenes activas se llaman `eya-win-SERVICIO:local` y los contenedores `eya-win-SERVICIO`; ver los comandos actuales en [docker-clase.md](docker-clase.md).
+
 Verificado el 3 de diciembre de 2026 en Docker Desktop, motor Linux 29.9.3, arquitectura amd64.
 
 | Servicio | Etiqueta | ID local de imagen | Tamano aproximado | Usuario | Salud |

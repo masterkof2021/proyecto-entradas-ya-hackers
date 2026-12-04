@@ -16,8 +16,8 @@ const start = name => new Promise((accept,reject)=>{
 });
 const result={variant,date:new Date().toISOString(),samplesPerService:3,method:'Tiempo desde invocar docker start hasta el primer /health HTTP 200; dependencias disponibles, imagen ya local. Incluye Docker CLI, motor, proceso, migracion local y consulta real de salud.',services:[]};
 for(const [index,name] of names.entries()){
-  const container='entradasya-hackers-'+name;
-  const image=JSON.parse(exec(['image','inspect','entradasya-hackers/'+name+':v1']))[0];
+  const container='eya-win-'+name;
+  const image=JSON.parse(exec(['image','inspect','eya-win-'+name+':local']))[0];
   const url=`http://localhost:${index===0?18080:13000+index}/health`;
   const samples=[];
   for(let i=0;i<3;i++){

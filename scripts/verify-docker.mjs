@@ -23,11 +23,12 @@ async function request(path, { token, body, method = body ? 'POST' : 'GET', stat
 }
 async function main() {
   for (const [index,name] of names.entries()) {
-    const tag = `entradasya-hackers/${name}:v1`;
+    const tag = `eya-win-${name}:local`;
     const item = JSON.parse(docker(['image','inspect',tag]))[0];
-    const instance = JSON.parse(docker(['inspect','entradasya-hackers-' + name]))[0];
+    const instance = JSON.parse(docker(['inspect','eya-win-' + name]))[0];
     assert.equal(instance.State.Health.Status, 'healthy', name);
     assert.equal(instance.Image, item.Id, name + ': imagen vigente');
+    assert.equal(instance.Config.Image, tag, name + ': etiqueta vigente');
     assert.equal(item.Config.User, name === 'web' ? 'nginx' : 'node');
     assert.equal(instance.HostConfig.ReadonlyRootfs,true,name+': sistema de archivos de solo lectura');
     assert.ok(instance.HostConfig.CapDrop.includes('ALL'),name+': sin capacidades extra');
@@ -88,7 +89,7 @@ async function main() {
   // El test obtiene el codigo de su propia entrada dentro de tickets para
   // ejercitar checkin. No publica el codigo ni las credenciales en la evidencia.
   assert.match(ticket.id,/^[a-f0-9-]{36}$/);
-  const code = docker(['exec','entradasya-hackers-postgres','psql','-X','-U','entradasya','-d','tickets_db','-At','-c',
+  const code = docker(['exec','eya-win-postgres','psql','-X','-U','entradasya','-d','tickets_db','-At','-c',
     `SELECT code FROM tickets WHERE id='${ticket.id}'`]);
   const scan = () => request('/api/checkins',{token:gate.token,body:{eventId:event.id,code}});
   assert.equal((await scan()).allowed,true);

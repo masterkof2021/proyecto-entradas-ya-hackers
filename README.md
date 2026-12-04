@@ -10,6 +10,8 @@ Resultados medidos: capas comprimidas de 7.2 a 37.9 MB; arranque HTTP de 244 a 7
 
 Cada servicio tiene su propio `Dockerfile`: `web/` y las siete carpetas de `services/`. Las ocho imagenes se construyen con `node scripts/docker-local.mjs build` y se ejecutan con `node scripts/docker-local.mjs start`. Tambien puedes abrir `INICIAR-DOCKER.cmd` en Windows: el arranque construye automaticamente las imagenes que falten y reutiliza las existentes. La primera construccion necesita Internet. Requiere Docker Desktop en modo Linux y Node.js 24 en Windows para los scripts auxiliares.
 
+Las imagenes usan `eya-win-SERVICIO:local` y los contenedores `eya-win-SERVICIO`, segun el material Docker Windows. `docker image ls --filter "reference=eya-win-*:local"` muestra diez imagenes: las ocho de la aplicacion y PostgreSQL/Mailpit como apoyo. Las imagenes optimizadas conservan sus identificadores y los datos siguen en los mismos volumenes. La [guia de clase](docs/docker-clase.md) incluye la comprobacion exacta de las ocho imagenes y la migracion de nombres para instalaciones anteriores.
+
 Aplicacion Docker: http://localhost:18080. Mailpit Docker: http://localhost:18025. Consulta la [guia de Docker y comandos para clase](docs/docker-clase.md), que incluye los ocho comandos de construccion y ejemplos individuales de `docker run`. La solucion usa Dockerfiles y Docker CLI, sin Docker Compose.
 
 ## Proyecto del equipo Hackers

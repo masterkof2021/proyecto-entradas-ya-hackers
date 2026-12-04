@@ -6,22 +6,49 @@ La [evidencia de verificacion](evidencia-docker.md) registra las imagenes constr
 
 ## Entrega
 
-Se mantiene la aplicacion local basada en [borysinho/cao-entradas-ya-v1](https://github.com/borysinho/cao-entradas-ya-v1). Se contrasto tambien la estructura de los repositorios `cao-s1-web` a `cao-s8-checkin` del [perfil del docente](https://github.com/borysinho/). Cada servicio tiene un Dockerfile y una imagen propia, con etiqueta `v1`.
+Se mantiene la aplicacion local basada en [borysinho/cao-entradas-ya-v1](https://github.com/borysinho/cao-entradas-ya-v1). Se contrasto tambien la estructura de los repositorios `cao-s1-web` a `cao-s8-checkin` del [perfil del docente](https://github.com/borysinho/). Cada servicio tiene un Dockerfile y una imagen propia, con etiqueta `local`.
 
 Se revisaron los subtitulos automaticos del [video, desde 1:49:30 a 2:47:00](https://www.youtube.com/watch?v=QvE4LrWNtXY&t=6570s). Al final del tramo, el docente pide una imagen funcional por servicio, su Dockerfile y poder ejecutar un contenedor en clase. Indica trabajar sin Docker Compose. Esta entrega usa `docker build`, `docker run`, una red y volumenes Docker.
 
 | Servicio | Dockerfile | Imagen | Puerto interno | Puerto local |
 | --- | --- | --- | --- | --- |
-| web | `web/Dockerfile` | `entradasya-hackers/web:v1` | 8080 | 18080 |
-| auth | `services/auth/Dockerfile` | `entradasya-hackers/auth:v1` | 3001 | 13001 |
-| events | `services/events/Dockerfile` | `entradasya-hackers/events:v1` | 3002 | 13002 |
-| orders | `services/orders/Dockerfile` | `entradasya-hackers/orders:v1` | 3003 | 13003 |
-| payments | `services/payments/Dockerfile` | `entradasya-hackers/payments:v1` | 3004 | 13004 |
-| tickets | `services/tickets/Dockerfile` | `entradasya-hackers/tickets:v1` | 3005 | 13005 |
-| notifications | `services/notifications/Dockerfile` | `entradasya-hackers/notifications:v1` | 3006 | 13006 |
-| checkin | `services/checkin/Dockerfile` | `entradasya-hackers/checkin:v1` | 3007 | 13007 |
+| web | `web/Dockerfile` | `eya-win-web:local` | 8080 | 18080 |
+| auth | `services/auth/Dockerfile` | `eya-win-auth:local` | 3001 | 13001 |
+| events | `services/events/Dockerfile` | `eya-win-events:local` | 3002 | 13002 |
+| orders | `services/orders/Dockerfile` | `eya-win-orders:local` | 3003 | 13003 |
+| payments | `services/payments/Dockerfile` | `eya-win-payments:local` | 3004 | 13004 |
+| tickets | `services/tickets/Dockerfile` | `eya-win-tickets:local` | 3005 | 13005 |
+| notifications | `services/notifications/Dockerfile` | `eya-win-notifications:local` | 3006 | 13006 |
+| checkin | `services/checkin/Dockerfile` | `eya-win-checkin:local` | 3007 | 13007 |
 
 PostgreSQL y Mailpit son dos contenedores adicionales de apoyo, con imagenes publicadas por sus proyectos. No sustituyen las ocho imagenes propias. PostgreSQL conserva seis bases y usuarios independientes. Notifications no tiene base de datos. La web no guarda datos.
+
+Los nombres siguen `docker-conceptos.md`, `docker-windows.md` y el paquete `EntradasYa-Docker-Windows.zip`: imagen `eya-win-SERVICIO:local`, contenedor `eya-win-SERVICIO`. Los apoyos usan `eya-win-postgres:local` (alias de `postgres:16-bookworm`) y `eya-win-mailpit:local` (alias de `axllent/mailpit:v1.33.1`). En total hay diez imagenes `:local`: ocho de la aplicacion y dos de apoyo. Se conservan la red bridge, los puertos y los volumenes existentes.
+
+Para comprobar exactamente las ocho imagenes de la tarea desde PowerShell:
+
+```powershell
+$servicios = 'web','auth','events','orders','payments','tickets','notifications','checkin'
+foreach ($servicio in $servicios) {
+  docker image inspect "eya-win-${servicio}:local" --format '{{index .RepoTags 0}} | {{.Id}} | {{.Size}} bytes'
+  if ($LASTEXITCODE -ne 0) { throw "Falta la imagen de $servicio" }
+}
+```
+
+### Migracion de una instalacion con los nombres anteriores
+
+La migracion ya se aplico en este equipo el 4 de diciembre de 2026. Estos comandos son para otra instalacion que todavia tenga las etiquetas anteriores; un clon nuevo solo necesita `start`:
+
+```powershell
+node scripts/migrate-docker-names.mjs
+node scripts/docker-local.mjs start
+node scripts/migrate-docker-names.mjs --verify
+node scripts/verify-docker.mjs
+# Solo continuar si las verificaciones terminaron correctamente:
+node scripts/migrate-docker-names.mjs --cleanup
+```
+
+El registro privado `.local/docker/naming-migration.json` guarda los identificadores y montajes originales. La comprobacion compara esos datos con los contenedores nuevos. La limpieza retira las etiquetas antiguas del proyecto; las versiones de comparacion permanecen como `eya-win-SERVICIO:baseline` y los prototipos como `:optimized`. Los volumenes conservan sus nombres anteriores para reutilizar los datos.
 
 ## Arranque diario en Windows
 
@@ -52,14 +79,14 @@ node scripts/docker-local.mjs stop
 Todos los comandos se ejecutan desde la raiz del repositorio. El punto final es el contexto de construccion: se necesita acceder al `package-lock.json`, `shared/`, al contrato OpenAPI y a los scripts comunes.
 
 ```powershell
-docker build -f web/Dockerfile -t entradasya-hackers/web:v1 .
-docker build -f services/auth/Dockerfile -t entradasya-hackers/auth:v1 .
-docker build -f services/events/Dockerfile -t entradasya-hackers/events:v1 .
-docker build -f services/orders/Dockerfile -t entradasya-hackers/orders:v1 .
-docker build -f services/payments/Dockerfile -t entradasya-hackers/payments:v1 .
-docker build -f services/tickets/Dockerfile -t entradasya-hackers/tickets:v1 .
-docker build -f services/notifications/Dockerfile -t entradasya-hackers/notifications:v1 .
-docker build -f services/checkin/Dockerfile -t entradasya-hackers/checkin:v1 .
+docker build -f web/Dockerfile -t eya-win-web:local .
+docker build -f services/auth/Dockerfile -t eya-win-auth:local .
+docker build -f services/events/Dockerfile -t eya-win-events:local .
+docker build -f services/orders/Dockerfile -t eya-win-orders:local .
+docker build -f services/payments/Dockerfile -t eya-win-payments:local .
+docker build -f services/tickets/Dockerfile -t eya-win-tickets:local .
+docker build -f services/notifications/Dockerfile -t eya-win-notifications:local .
+docker build -f services/checkin/Dockerfile -t eya-win-checkin:local .
 ```
 
 El equivalente abreviado es `node scripts/docker-local.mjs build`. Para reconstruir solo auth: `node scripts/docker-local.mjs build auth`.
@@ -67,9 +94,9 @@ El equivalente abreviado es `node scripts/docker-local.mjs build`. Para reconstr
 Comprobar las imagenes y sus capas:
 
 ```powershell
-docker image ls --filter "reference=entradasya-hackers/*:v1"
-docker image inspect entradasya-hackers/auth:v1
-docker history entradasya-hackers/auth:v1
+docker image ls --filter "reference=eya-win-*:local"
+docker image inspect eya-win-auth:local
+docker history eya-win-auth:local
 ```
 
 Las imagenes permanecen en Docker Desktop. GitHub guarda los Dockerfiles y scripts para reproducirlas; las imagenes no son archivos del repositorio Git.
@@ -79,11 +106,11 @@ Las imagenes permanecen en Docker Desktop. GitHub guarda los Dockerfiles y scrip
 Con el conjunto principal iniciado, se puede crear un contenedor nuevo a partir de cualquiera de las ocho imagenes, usando otro nombre y puerto para la demostracion. No hace falta volver a construir. Por ejemplo:
 
 ```powershell
-docker run --rm -d --name entradasya-demo-auth --network entradasya-hackers --env-file .local/docker/auth.env -p 127.0.0.1:14001:3001 entradasya-hackers/auth:v1
-docker ps --filter "name=entradasya-demo-auth"
+docker run --rm -d --name eya-win-auth-demo --network entradasya-hackers --env-file .local/docker/auth.env -p 127.0.0.1:14001:3001 eya-win-auth:local
+docker ps --filter "name=eya-win-auth-demo"
 curl.exe http://localhost:14001/health
-docker logs entradasya-demo-auth
-docker stop entradasya-demo-auth
+docker logs eya-win-auth-demo
+docker stop eya-win-auth-demo
 ```
 
 La respuesta de salud esperada es `{"status":"ok"}`. `--rm` elimina este contenedor de demostracion al detenerlo; la imagen queda disponible. El backend usa la base del entorno Docker local. El ejemplo no modifica las compras del entorno anterior de Ubuntu.
@@ -91,13 +118,13 @@ La respuesta de salud esperada es `{"status":"ok"}`. `--rm` elimina este contene
 Ejemplos equivalentes para las otras siete imagenes, con el conjunto principal activo para proporcionar sus dependencias:
 
 ```powershell
-docker run --rm -d --name entradasya-demo-web --network entradasya-hackers -p 127.0.0.1:18081:8080 entradasya-hackers/web:v1
-docker run --rm -d --name entradasya-demo-events --network entradasya-hackers --env-file .local/docker/events.env --mount type=volume,src=entradasya-hackers-images,dst=/data/images -p 127.0.0.1:14002:3002 entradasya-hackers/events:v1
-docker run --rm -d --name entradasya-demo-orders --network entradasya-hackers --env-file .local/docker/orders.env -p 127.0.0.1:14003:3003 entradasya-hackers/orders:v1
-docker run --rm -d --name entradasya-demo-payments --network entradasya-hackers --env-file .local/docker/payments.env -p 127.0.0.1:14004:3004 entradasya-hackers/payments:v1
-docker run --rm -d --name entradasya-demo-tickets --network entradasya-hackers --env-file .local/docker/tickets.env --mount type=volume,src=entradasya-hackers-pdf,dst=/data/pdf -p 127.0.0.1:14005:3005 entradasya-hackers/tickets:v1
-docker run --rm -d --name entradasya-demo-notifications --network entradasya-hackers --env-file .local/docker/notifications.env -p 127.0.0.1:14006:3006 entradasya-hackers/notifications:v1
-docker run --rm -d --name entradasya-demo-checkin --network entradasya-hackers --env-file .local/docker/checkin.env -p 127.0.0.1:14007:3007 entradasya-hackers/checkin:v1
+docker run --rm -d --name eya-win-web-demo --network entradasya-hackers -p 127.0.0.1:18081:8080 eya-win-web:local
+docker run --rm -d --name eya-win-events-demo --network entradasya-hackers --env-file .local/docker/events.env --mount type=volume,src=entradasya-hackers-images,dst=/data/images -p 127.0.0.1:14002:3002 eya-win-events:local
+docker run --rm -d --name eya-win-orders-demo --network entradasya-hackers --env-file .local/docker/orders.env -p 127.0.0.1:14003:3003 eya-win-orders:local
+docker run --rm -d --name eya-win-payments-demo --network entradasya-hackers --env-file .local/docker/payments.env -p 127.0.0.1:14004:3004 eya-win-payments:local
+docker run --rm -d --name eya-win-tickets-demo --network entradasya-hackers --env-file .local/docker/tickets.env --mount type=volume,src=entradasya-hackers-pdf,dst=/data/pdf -p 127.0.0.1:14005:3005 eya-win-tickets:local
+docker run --rm -d --name eya-win-notifications-demo --network entradasya-hackers --env-file .local/docker/notifications.env -p 127.0.0.1:14006:3006 eya-win-notifications:local
+docker run --rm -d --name eya-win-checkin-demo --network entradasya-hackers --env-file .local/docker/checkin.env -p 127.0.0.1:14007:3007 eya-win-checkin:local
 ```
 
 Para consultar salud usar `/health` en cada puerto; para la web abrir http://localhost:18081. Detener cada demostracion con `docker stop entradasya-demo-NOMBRE`. Estos ejemplos reutilizan las bases y los volumenes Docker del conjunto principal.
@@ -120,12 +147,12 @@ Cada Dockerfile utiliza etapas de compilacion, preparacion del runtime e imagen 
 
 ## Llevar las imagenes a otro equipo sin reconstruir
 
-Si se necesita, guardar las ocho imagenes en un archivo local con `docker save -o .local/entradasya-imagenes-v1.tar entradasya-hackers/web:v1 entradasya-hackers/auth:v1 entradasya-hackers/events:v1 entradasya-hackers/orders:v1 entradasya-hackers/payments:v1 entradasya-hackers/tickets:v1 entradasya-hackers/notifications:v1 entradasya-hackers/checkin:v1`. En el otro equipo: `docker load -i entradasya-imagenes-v1.tar`. Debe tener Docker en modo Linux, el repositorio y las imagenes de apoyo disponibles. El archivo de imagenes no incluye bases ni compras.
+Si se necesita, guardar las ocho imagenes en un archivo local con `docker save -o .local/entradasya-imagenes-local.tar eya-win-web:local eya-win-auth:local eya-win-events:local eya-win-orders:local eya-win-payments:local eya-win-tickets:local eya-win-notifications:local eya-win-checkin:local`. En el otro equipo: `docker load -i entradasya-imagenes-local.tar`. Debe tener Docker en modo Linux, el repositorio y las imagenes de apoyo disponibles. El archivo de imagenes no incluye bases ni compras.
 
 ## Si algo falla
 
-Si aparece `pull access denied for entradasya-hackers/auth`, falta la imagen local: no es necesario iniciar sesion en Docker Hub. Las imagenes propias no estan publicadas alli. El lanzador actualizado las construye automaticamente. Tambien se pueden preparar manualmente con `node scripts/docker-local.mjs build` y luego `node scripts/docker-local.mjs start`. Un clon de GitHub contiene los Dockerfiles; las imagenes deben construirse o importarse en cada motor Docker.
+Si aparece `pull access denied for eya-win-auth`, falta la imagen local: no es necesario iniciar sesion en Docker Hub. Las imagenes propias no estan publicadas alli. El lanzador actualizado las construye automaticamente. Tambien se pueden preparar manualmente con `node scripts/docker-local.mjs build` y luego `node scripts/docker-local.mjs start`. Un clon de GitHub contiene los Dockerfiles; las imagenes deben construirse o importarse en cada motor Docker.
 
-`docker info` debe mostrar el motor disponible. Si no, iniciar Docker Desktop. Usar `docker logs entradasya-hackers-NOMBRE` para ver un servicio. Si un puerto ya esta ocupado, detener solo el proceso o contenedor identificado que lo usa, o cambiar su publicacion al crearlo. El lanzador no elimina contenedores ajenos, redes ni volumenes globalmente.
+`docker info` debe mostrar el motor disponible. Si no, iniciar Docker Desktop. Usar `docker logs eya-win-NOMBRE` para ver un servicio. Si un puerto ya esta ocupado, detener solo el proceso o contenedor identificado que lo usa, o cambiar su publicacion al crearlo. El lanzador no elimina contenedores ajenos, redes ni volumenes globalmente.
 
 Las imagenes ya construidas se ejecutan sin Internet. Una instalacion nueva necesita descargar las imagenes base, PostgreSQL, Mailpit y paquetes npm durante su preparacion.

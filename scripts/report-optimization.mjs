@@ -22,7 +22,7 @@ Medicion del ${dateLabel}, Windows, Docker Desktop con motor Linux y almacenamie
 
 ## Resultado medido
 
-Las ocho imagenes conservan las etiquetas entradasya-hackers/SERVICIO:v1. Las imagenes anteriores quedan etiquetadas :baseline para comparar o recuperar la version anterior. Todas las pruebas de funcionamiento terminaron correctamente.
+Las ocho imagenes usan las etiquetas eya-win-SERVICIO:local y los contenedores eya-win-SERVICIO, siguiendo el material Docker Windows. Las imagenes anteriores quedan etiquetadas eya-win-SERVICIO:baseline. El cambio de nombres conserva los mismos identificadores y las mediciones originales de optimizacion; la verificacion funcional tiene su propia fecha en el archivo de evidencia. PostgreSQL 16 y Mailpit 1.33.1 tienen los alias eya-win-postgres:local y eya-win-mailpit:local.
 
 | Servicio | Docker antes MB | Docker despues MB | Capas descomprimidas MB | Capas comprimidas MB | Reduccion local |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -75,7 +75,7 @@ node scripts/verify-docker.mjs
 node scripts/benchmark-docker.mjs optimized
 node scripts/scan-docker-local.mjs --update-db
 node scripts/report-optimization.mjs
-docker image ls --filter "reference=entradasya-hackers/*:v1"
+docker image ls --filter "reference=eya-win-*:local"
 \x60\x60\x60
 
 --update-db descarga solamente la base publica, sin montar el proyecto durante esa descarga. Los escaneos posteriores se ejecutan sin red. Los reportes detallados quedan en .local/docker/security/. Para repetir solo el analisis sin actualizar la base, omitir --update-db.
@@ -88,7 +88,7 @@ INICIAR-DOCKER.cmd mantiene la demo local en http://localhost:18080 y Mailpit en
 
 Las imagenes finales arrancan con usuarios node o nginx y sin shell. Para diagnosticar usar docker logs, los chequeos HTTP y las herramientas del host; docker exec sh no esta disponible.
 
-Para un despliegue real usar secretos propios, ejecutar la migracion como trabajo previo (por ejemplo, docker run --rm --network RED --env-file ARCHIVO entradasya-hackers/auth:v1 migrate), deshabilitar MIGRATE_ON_START y SEED_DEMO_AUTH y montar los volumenes necesarios. No reutilizar los archivos de entorno de la clase. Los mismos controles de solo lectura, capacidades y limites del lanzador deben trasladarse al entorno de despliegue.
+Para un despliegue real usar secretos propios, ejecutar la migracion como trabajo previo (por ejemplo, docker run --rm --network RED --env-file ARCHIVO eya-win-auth:local migrate), deshabilitar MIGRATE_ON_START y SEED_DEMO_AUTH y montar los volumenes necesarios. No reutilizar los archivos de entorno de la clase. Los mismos controles de solo lectura, capacidades y limites del lanzador deben trasladarse al entorno de despliegue.
 
 Esta tarea optimiza y endurece el empaquetado de la aplicacion existente. La aplicacion sigue simulando pagos y correos. Su autenticacion heredada usa MD5, que debe sustituirse por un algoritmo adecuado para contrasenas antes de atender usuarios reales. Un resultado de cero CVE de dependencias no valida esa decision de codigo ni convierte la demo en una plataforma comercial auditada.
 
