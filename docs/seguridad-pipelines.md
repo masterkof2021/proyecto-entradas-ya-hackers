@@ -117,3 +117,9 @@ Los informes estan en `.local/security/` y `.local/docker/security/`, excluidos 
 Las pruebas unitarias comprueban rechazo de hallazgos de todas las severidades, resultados incompletos, resultados de otra ejecucion, errores HTTP, estados fallidos, timeout, configuracion ausente y staging desactualizado. Son simulaciones del contrato HTTP; no reemplazan un escaneo real del proveedor.
 
 La evidencia de esta preparacion se registra en `docs/evidencia-seguridad.json`. Diferencia los escaneos locales reales, muestras sinteticas y verificaciones pendientes. Las imagenes locales historicas no se presentan como reconstrucciones del nuevo commit.
+
+## Correccion del seed Docker (11 de diciembre de 2026)
+
+Se elimino el login HTTP de `docker/seed-events.mjs` que Semgrep detectaba. El lanzador consulta el ID del organizador mediante `docker exec` y `psql` en el PostgreSQL local que ya administra y lo entrega como `SEED_ORGANIZER_ID`. El seed valida el UUID y no envia contrasenas ni realiza peticiones HTTP de autenticacion; events mantiene sus credenciales limitadas a su propia base. No se suprime la regla del escaner.
+
+Se verificaron tipos y compilacion del backend events. Una prueba con PostgreSQL temporal y el seed compilado comprobo el rechazo de IDs ausentes/invalidos, la creacion de nueve eventos y dieciocho sectores, el organizador asignado y la repeticion sin duplicados. Los datos existentes de la aplicacion no se modificaron. Para que el lanzador utilice esta version del seed es necesario reconstruir la imagen events.

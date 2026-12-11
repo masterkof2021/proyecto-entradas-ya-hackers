@@ -186,7 +186,14 @@ async function main() {
     await support();
     await Promise.all(backends.map(runService));
     await runService('web');
-    docker(['exec', '-e', `WEB_BASE_URL=${webUrl}`, container('events'), 'node', 'docker/seed-events.mjs']);
+    // Consultar solo el identificador del organizador en el PostgreSQL local administrado
+    // por este lanzador. El servicio events conserva acceso unicamente a su propia base.
+    const organizerId = docker(['exec', container('postgres'), 'psql', '-X', '-A', '-t',
+      '-U', 'entradasya', '-d', 'auth_db', '-v', 'ON_ERROR_STOP=1', '-c',
+      "SELECT id FROM users WHERE email = 'organizador@example.test' AND role = 'organizador'"], { capture: true });
+    if (!organizerId) throw new Error('No existe el organizador de demostracion; revisar el seed de auth.');
+    docker(['exec', '-e', `WEB_BASE_URL=${webUrl}`, '-e', `SEED_ORGANIZER_ID=${organizerId}`,
+      container('events'), 'node', 'docker/seed-events.mjs']);
     console.log(`Aplicacion: ${webUrl}\nMailpit: http://localhost:18025`);
     status();
   } else if (command === 'run') { ensureImages([name]); await support(); await runService(name); }
