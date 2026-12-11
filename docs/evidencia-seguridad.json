@@ -1,0 +1,233 @@
+{
+  "date": "2026-12-11",
+  "baseCommit": "36bd17ef32fa5824c04d6feafc64df475dc8c0ac",
+  "scope": "Escaneos locales del codigo durante la implementacion; imagen auth historica existente, sin reconstruccion de ocho imagenes.",
+  "checks": {
+    "unitTests": {
+      "passed": 6,
+      "failed": 0,
+      "providerHttp": "simulado"
+    },
+    "typecheck": "passed",
+    "frontendBuild": "passed",
+    "actionlint": {
+      "version": "1.7.12",
+      "result": "passed"
+    }
+  },
+  "source": {
+    "checkov": {
+      "version": "3.4.14",
+      "passed": 668,
+      "failed": 0,
+      "skipped": 0,
+      "parsing_errors": 0,
+      "resource_count": 8,
+      "checkov_version": "3.4.14"
+    },
+    "osv": {
+      "version": "2.7.1",
+      "packagesReportedByCli": 235,
+      "vulnerabilityResults": 0,
+      "exitCode": 0
+    },
+    "gitleaks": {
+      "version": "8.30.1",
+      "exitCode": 0,
+      "findings": 0
+    },
+    "trufflehog": {
+      "version": "3.100.1",
+      "exitCode": 0,
+      "findings": 0
+    },
+    "semgrep": {
+      "version": "1.189.0",
+      "exitCode": 1,
+      "findings": [
+        {
+          "rule": "typescript.react.security.react-insecure-request.react-insecure-request",
+          "path": "docker/seed-events.mjs",
+          "line": 4,
+          "message": "Unencrypted request over HTTP detected."
+        }
+      ]
+    }
+  },
+  "imageAuth": {
+    "reference": "eya-win-auth:local",
+    "trivy": {
+      "exitCode": 0,
+      "findings": 0
+    },
+    "grype": {
+      "exitCode": 2,
+      "findings": [
+        {
+          "id": "CVE-2026-119586",
+          "severity": "High",
+          "package": "sqlite-libs",
+          "version": "3.53.4-r0",
+          "matchTypes": [
+            "cpe-match"
+          ]
+        },
+        {
+          "id": "CVE-2026-119378",
+          "severity": "Medium",
+          "package": "sqlite-libs",
+          "version": "3.53.4-r0",
+          "matchTypes": [
+            "cpe-match"
+          ]
+        },
+        {
+          "id": "CVE-2026-119373",
+          "severity": "High",
+          "package": "sqlite-libs",
+          "version": "3.53.4-r0",
+          "matchTypes": [
+            "cpe-match"
+          ]
+        },
+        {
+          "id": "CVE-2026-119591",
+          "severity": "Medium",
+          "package": "sqlite-libs",
+          "version": "3.53.4-r0",
+          "matchTypes": [
+            "cpe-match"
+          ]
+        },
+        {
+          "id": "CVE-2026-119379",
+          "severity": "High",
+          "package": "sqlite-libs",
+          "version": "3.53.4-r0",
+          "matchTypes": [
+            "cpe-match"
+          ]
+        },
+        {
+          "id": "CVE-2026-119375",
+          "severity": "Medium",
+          "package": "sqlite-libs",
+          "version": "3.53.4-r0",
+          "matchTypes": [
+            "cpe-match"
+          ]
+        },
+        {
+          "id": "CVE-2026-119376",
+          "severity": "Medium",
+          "package": "sqlite-libs",
+          "version": "3.53.4-r0",
+          "matchTypes": [
+            "cpe-match"
+          ]
+        },
+        {
+          "id": "CVE-2026-119374",
+          "severity": "High",
+          "package": "sqlite-libs",
+          "version": "3.53.4-r0",
+          "matchTypes": [
+            "cpe-match"
+          ]
+        },
+        {
+          "id": "CVE-2024-9410",
+          "severity": "Medium",
+          "package": "ada-libs",
+          "version": "3.3.0-r0",
+          "matchTypes": [
+            "cpe-match"
+          ]
+        },
+        {
+          "id": "CVE-2026-119371",
+          "severity": "Medium",
+          "package": "sqlite-libs",
+          "version": "3.53.4-r0",
+          "matchTypes": [
+            "cpe-match"
+          ]
+        },
+        {
+          "id": "CVE-2026-58055",
+          "severity": "Medium",
+          "package": "nghttp2-libs",
+          "version": "1.69.0-r0",
+          "matchTypes": [
+            "cpe-match"
+          ]
+        },
+        {
+          "id": "CVE-2026-119372",
+          "severity": "Medium",
+          "package": "sqlite-libs",
+          "version": "3.53.4-r0",
+          "matchTypes": [
+            "cpe-match"
+          ]
+        },
+        {
+          "id": "CVE-2026-119377",
+          "severity": "Low",
+          "package": "sqlite-libs",
+          "version": "3.53.4-r0",
+          "matchTypes": [
+            "cpe-match"
+          ]
+        }
+      ],
+      "note": "Coincidencias del escaner pendientes de triage; no se validaron como explotables ni se excluyeron."
+    },
+    "dockle": {
+      "exitCode": 0,
+      "fatal": 0,
+      "warn": 0,
+      "info": 1,
+      "skip": 1,
+      "pass": 14
+    }
+  },
+  "syntheticBlockingProof": {
+    "date": "2026-12-11T04:05:01.202Z",
+    "synthetic": true,
+    "results": [
+      {
+        "tool": "checkov",
+        "expected": 1,
+        "actual": 1,
+        "detected": true
+      },
+      {
+        "tool": "osv",
+        "expected": 1,
+        "actual": 1,
+        "detected": true
+      },
+      {
+        "tool": "trufflehog",
+        "expected": 183,
+        "actual": 183,
+        "detected": true
+      }
+    ]
+  },
+  "hadolint": {
+    "version": "2.16.1",
+    "result": "parser incompatible con HEALTHCHECK --start-interval",
+    "mandatory": false
+  },
+  "pending": [
+    "Cuenta/licencia y API token de Tenable Cloud Security",
+    "Cuenta y API key de CyberLens AI",
+    "Staging HTTPS y revision desplegada para CyberLens",
+    "Escaneo real de ambos proveedores",
+    "Revision y resolucion de hallazgos Semgrep/Grype",
+    "Ejecucion CI en GitHub; ver checks del PR para estado actualizado",
+    "Proteccion de rama si se desea impedir merge sin el check obligatorio"
+  ]
+}

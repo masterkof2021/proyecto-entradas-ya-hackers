@@ -44,3 +44,8 @@ for(const name of ['web','auth','events','orders','payments','tickets','notifica
   console.log(name+': '+JSON.stringify(counts));
 }
 writeFileSync(resolve(dir,'summary.json'),JSON.stringify({date:new Date().toISOString(),scanner,network:'none',summary},null,2)+'\n');
+// El informe se conserva; cualquier CVE bloquea el comando y el pipeline que lo invoque.
+if(summary.some(item=>['CRITICAL','HIGH','MEDIUM','LOW','UNKNOWN'].some(level=>item[level]>0))){
+  console.error('BLOQUEADO: se encontraron vulnerabilidades en las imagenes. Revisar summary.json.');
+  process.exitCode=1;
+}

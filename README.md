@@ -1,5 +1,11 @@
 # EntradasYa
 
+## Escaneos de seguridad en GitHub Actions
+
+El [pipeline de seguridad](.github/workflows/security.yml) analiza codigo, dependencias, Dockerfiles y las ocho imagenes antes de aprobar el cambio. Agrega **Checkov, OSV-Scanner y TruffleHog** a las herramientas de clase e integra **Tenable Cloud Security** y **CyberLens AI**. Un hallazgo o un error del escaner bloquea las etapas siguientes. En `main`, las integraciones obligatorias tambien fallan si no tienen configuracion; no se simula su ejecucion.
+
+La [guia de seguridad](docs/seguridad-pipelines.md) explica los escaneos, pruebas, configuracion de cuentas, limitaciones y evidencia. Tenable y CyberLens requieren cuentas; CyberLens tambien necesita un entorno HTTPS de pruebas accesible desde su servicio.
+
 ## Imagenes optimizadas y medidas
 
 Las ocho imagenes usan compilacion por etapas y una etapa final `scratch`, con ejecutables y bibliotecas minimas. No incluyen shell, npm ni compiladores. El lanzador aplica usuario sin privilegios, disco de solo lectura, limites de recursos y volumenes persistentes. Se conservan los mismos comandos `INICIAR-DOCKER.cmd` y `DETENER-DOCKER.cmd`.
