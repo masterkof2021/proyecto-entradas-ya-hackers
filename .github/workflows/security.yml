@@ -146,6 +146,7 @@ jobs:
       - name: Ejecutar y exigir resultado seguro
         run: |
           node scripts/security/verify-staging.mjs
+          node scripts/security/verify-headers.mjs
           node scripts/security/cyberlens.mjs
         env:
           SECURITY_TARGET_URL: ${{ vars.SECURITY_TARGET_URL }}

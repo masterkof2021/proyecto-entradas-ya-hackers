@@ -33,6 +33,8 @@ jobs:
           node-version: '24'
       - name: Confirmar SHA desplegado desde la URL HTTPS
         run: node scripts/security/verify-staging.mjs
+      - name: Verificar correcciones HTTP sin consumir cuota
+        run: node scripts/security/verify-headers.mjs
       - name: Crear un escaneo real y exigir resultado seguro
         run: node scripts/security/cyberlens.mjs
         env:
