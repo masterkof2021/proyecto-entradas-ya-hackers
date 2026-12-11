@@ -1,0 +1,1015 @@
+{
+  "date": "2026-12-11",
+  "recordType": "verified_delivery_summary",
+  "scope": "CI real de codigo y ocho imagenes; CyberLens real sobre staging; Tenable pendiente. Sin valores de credenciales.",
+  "repository": "https://github.com/masterkof2021/proyecto-entradas-ya-hackers",
+  "pullRequest": "https://github.com/masterkof2021/proyecto-entradas-ya-hackers/pull/1",
+  "ci": {
+    "conclusion": "success",
+    "headSha": "97c7e874e922a9d6139317c40012d9732966fd92",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "name": "Verificar compilacion y controles",
+        "steps": [
+          {
+            "conclusion": "success",
+            "name": "Demostrar bloqueo real de los tres escaneres extra"
+          }
+        ],
+        "url": "https://github.com/masterkof2021/proyecto-entradas-ya-hackers/actions/runs/48776013155/job/149951956345"
+      },
+      {
+        "conclusion": "success",
+        "name": "Codigo y Dockerfiles / osv",
+        "steps": [],
+        "url": "https://github.com/masterkof2021/proyecto-entradas-ya-hackers/actions/runs/48776013155/job/149951956658"
+      },
+      {
+        "conclusion": "success",
+        "name": "Codigo y Dockerfiles / gitleaks",
+        "steps": [],
+        "url": "https://github.com/masterkof2021/proyecto-entradas-ya-hackers/actions/runs/48776013155/job/149951956717"
+      },
+      {
+        "conclusion": "success",
+        "name": "Codigo y Dockerfiles / trufflehog",
+        "steps": [],
+        "url": "https://github.com/masterkof2021/proyecto-entradas-ya-hackers/actions/runs/48776013155/job/149951956844"
+      },
+      {
+        "conclusion": "success",
+        "name": "Codigo y Dockerfiles / semgrep",
+        "steps": [],
+        "url": "https://github.com/masterkof2021/proyecto-entradas-ya-hackers/actions/runs/48776013155/job/149951956887"
+      },
+      {
+        "conclusion": "success",
+        "name": "Codigo y Dockerfiles / checkov",
+        "steps": [],
+        "url": "https://github.com/masterkof2021/proyecto-entradas-ya-hackers/actions/runs/48776013155/job/149951957040"
+      },
+      {
+        "conclusion": "success",
+        "name": "Imagen / tickets",
+        "steps": [
+          {
+            "conclusion": "skipped",
+            "name": "Tenable Cloud Security / imagen del servicio"
+          }
+        ],
+        "url": "https://github.com/masterkof2021/proyecto-entradas-ya-hackers/actions/runs/48776013155/job/149952411807"
+      },
+      {
+        "conclusion": "success",
+        "name": "Imagen / events",
+        "steps": [
+          {
+            "conclusion": "skipped",
+            "name": "Tenable Cloud Security / imagen del servicio"
+          }
+        ],
+        "url": "https://github.com/masterkof2021/proyecto-entradas-ya-hackers/actions/runs/48776013155/job/149952411815"
+      },
+      {
+        "conclusion": "success",
+        "name": "Imagen / auth",
+        "steps": [
+          {
+            "conclusion": "skipped",
+            "name": "Tenable Cloud Security / imagen del servicio"
+          }
+        ],
+        "url": "https://github.com/masterkof2021/proyecto-entradas-ya-hackers/actions/runs/48776013155/job/149952411840"
+      },
+      {
+        "conclusion": "success",
+        "name": "Imagen / web",
+        "steps": [
+          {
+            "conclusion": "skipped",
+            "name": "Tenable Cloud Security / imagen del servicio"
+          }
+        ],
+        "url": "https://github.com/masterkof2021/proyecto-entradas-ya-hackers/actions/runs/48776013155/job/149952411860"
+      },
+      {
+        "conclusion": "success",
+        "name": "Imagen / checkin",
+        "steps": [
+          {
+            "conclusion": "skipped",
+            "name": "Tenable Cloud Security / imagen del servicio"
+          }
+        ],
+        "url": "https://github.com/masterkof2021/proyecto-entradas-ya-hackers/actions/runs/48776013155/job/149952411875"
+      },
+      {
+        "conclusion": "success",
+        "name": "Imagen / orders",
+        "steps": [
+          {
+            "conclusion": "skipped",
+            "name": "Tenable Cloud Security / imagen del servicio"
+          }
+        ],
+        "url": "https://github.com/masterkof2021/proyecto-entradas-ya-hackers/actions/runs/48776013155/job/149952411887"
+      },
+      {
+        "conclusion": "success",
+        "name": "Imagen / notifications",
+        "steps": [
+          {
+            "conclusion": "skipped",
+            "name": "Tenable Cloud Security / imagen del servicio"
+          }
+        ],
+        "url": "https://github.com/masterkof2021/proyecto-entradas-ya-hackers/actions/runs/48776013155/job/149952411906"
+      },
+      {
+        "conclusion": "success",
+        "name": "Imagen / payments",
+        "steps": [
+          {
+            "conclusion": "skipped",
+            "name": "Tenable Cloud Security / imagen del servicio"
+          }
+        ],
+        "url": "https://github.com/masterkof2021/proyecto-entradas-ya-hackers/actions/runs/48776013155/job/149952411952"
+      },
+      {
+        "conclusion": "success",
+        "name": "Security gate",
+        "steps": [],
+        "url": "https://github.com/masterkof2021/proyecto-entradas-ya-hackers/actions/runs/48776013155/job/149953456708"
+      },
+      {
+        "conclusion": "skipped",
+        "name": "DAST obligatorio / CyberLens AI",
+        "steps": [],
+        "url": "https://github.com/masterkof2021/proyecto-entradas-ya-hackers/actions/runs/48776013155/job/149953458336"
+      }
+    ],
+    "status": "completed",
+    "url": "https://github.com/masterkof2021/proyecto-entradas-ya-hackers/actions/runs/48776013155"
+  },
+  "source": [
+    {
+      "tool": "checkov",
+      "image": "bridgecrew/checkov:3.4.14",
+      "exitCode": 0,
+      "passed": true,
+      "summary": {
+        "passed": 673,
+        "failed": 0,
+        "skipped": 0,
+        "parsing_errors": 0,
+        "resource_count": 8,
+        "checkov_version": "3.4.14"
+      }
+    },
+    {
+      "tool": "osv",
+      "image": "ghcr.io/google/osv-scanner:v2.7.1",
+      "exitCode": 0,
+      "passed": true,
+      "vulnerabilityResults": 0
+    },
+    {
+      "tool": "trufflehog",
+      "image": "trufflesecurity/trufflehog:3.100.1",
+      "exitCode": 0,
+      "passed": true,
+      "findings": 0
+    },
+    {
+      "tool": "gitleaks",
+      "image": "zricethezav/gitleaks:v8.30.1",
+      "exitCode": 0,
+      "passed": true,
+      "findings": 0
+    },
+    {
+      "tool": "semgrep",
+      "image": "semgrep/semgrep:1.189.0",
+      "exitCode": 0,
+      "passed": true,
+      "findings": 0,
+      "errors": 0
+    }
+  ],
+  "images": [
+    {
+      "service": "web",
+      "trivyVulnerabilities": 0,
+      "grypeActiveMatches": 0,
+      "grypeIgnoredMatches": [],
+      "dockle": {
+        "fatal": 0,
+        "warn": 0,
+        "info": 1,
+        "skip": 1,
+        "pass": 14
+      },
+      "scannerStatuses": [
+        {
+          "tool": "trivy",
+          "image": "aquasec/trivy:0.77.0",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "tool": "grype",
+          "image": "anchore/grype:v0.122.1",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "tool": "dockle",
+          "image": "goodwithtech/dockle:v0.4.15",
+          "exitCode": 0,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "service": "auth",
+      "trivyVulnerabilities": 0,
+      "grypeActiveMatches": 0,
+      "grypeIgnoredMatches": [
+        {
+          "id": "CVE-2024-9410",
+          "package": "ada-libs",
+          "version": "4.0.0-r0"
+        },
+        {
+          "id": "CVE-2026-119586",
+          "package": "sqlite-libs",
+          "version": "3.54.1-r0"
+        }
+      ],
+      "dockle": {
+        "fatal": 0,
+        "warn": 0,
+        "info": 1,
+        "skip": 1,
+        "pass": 14
+      },
+      "scannerStatuses": [
+        {
+          "tool": "trivy",
+          "image": "aquasec/trivy:0.77.0",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "tool": "grype",
+          "image": "anchore/grype:v0.122.1",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "tool": "dockle",
+          "image": "goodwithtech/dockle:v0.4.15",
+          "exitCode": 0,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "service": "events",
+      "trivyVulnerabilities": 0,
+      "grypeActiveMatches": 0,
+      "grypeIgnoredMatches": [
+        {
+          "id": "CVE-2024-9410",
+          "package": "ada-libs",
+          "version": "4.0.0-r0"
+        },
+        {
+          "id": "CVE-2026-119586",
+          "package": "sqlite-libs",
+          "version": "3.54.1-r0"
+        }
+      ],
+      "dockle": {
+        "fatal": 0,
+        "warn": 0,
+        "info": 1,
+        "skip": 1,
+        "pass": 14
+      },
+      "scannerStatuses": [
+        {
+          "tool": "trivy",
+          "image": "aquasec/trivy:0.77.0",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "tool": "grype",
+          "image": "anchore/grype:v0.122.1",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "tool": "dockle",
+          "image": "goodwithtech/dockle:v0.4.15",
+          "exitCode": 0,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "service": "orders",
+      "trivyVulnerabilities": 0,
+      "grypeActiveMatches": 0,
+      "grypeIgnoredMatches": [
+        {
+          "id": "CVE-2024-9410",
+          "package": "ada-libs",
+          "version": "4.0.0-r0"
+        },
+        {
+          "id": "CVE-2026-119586",
+          "package": "sqlite-libs",
+          "version": "3.54.1-r0"
+        }
+      ],
+      "dockle": {
+        "fatal": 0,
+        "warn": 0,
+        "info": 1,
+        "skip": 1,
+        "pass": 14
+      },
+      "scannerStatuses": [
+        {
+          "tool": "trivy",
+          "image": "aquasec/trivy:0.77.0",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "tool": "grype",
+          "image": "anchore/grype:v0.122.1",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "tool": "dockle",
+          "image": "goodwithtech/dockle:v0.4.15",
+          "exitCode": 0,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "service": "payments",
+      "trivyVulnerabilities": 0,
+      "grypeActiveMatches": 0,
+      "grypeIgnoredMatches": [
+        {
+          "id": "CVE-2024-9410",
+          "package": "ada-libs",
+          "version": "4.0.0-r0"
+        },
+        {
+          "id": "CVE-2026-119586",
+          "package": "sqlite-libs",
+          "version": "3.54.1-r0"
+        }
+      ],
+      "dockle": {
+        "fatal": 0,
+        "warn": 0,
+        "info": 1,
+        "skip": 1,
+        "pass": 14
+      },
+      "scannerStatuses": [
+        {
+          "tool": "trivy",
+          "image": "aquasec/trivy:0.77.0",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "tool": "grype",
+          "image": "anchore/grype:v0.122.1",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "tool": "dockle",
+          "image": "goodwithtech/dockle:v0.4.15",
+          "exitCode": 0,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "service": "tickets",
+      "trivyVulnerabilities": 0,
+      "grypeActiveMatches": 0,
+      "grypeIgnoredMatches": [
+        {
+          "id": "CVE-2024-9410",
+          "package": "ada-libs",
+          "version": "4.0.0-r0"
+        },
+        {
+          "id": "CVE-2026-119586",
+          "package": "sqlite-libs",
+          "version": "3.54.1-r0"
+        }
+      ],
+      "dockle": {
+        "fatal": 0,
+        "warn": 0,
+        "info": 1,
+        "skip": 1,
+        "pass": 14
+      },
+      "scannerStatuses": [
+        {
+          "tool": "trivy",
+          "image": "aquasec/trivy:0.77.0",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "tool": "grype",
+          "image": "anchore/grype:v0.122.1",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "tool": "dockle",
+          "image": "goodwithtech/dockle:v0.4.15",
+          "exitCode": 0,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "service": "notifications",
+      "trivyVulnerabilities": 0,
+      "grypeActiveMatches": 0,
+      "grypeIgnoredMatches": [
+        {
+          "id": "CVE-2024-9410",
+          "package": "ada-libs",
+          "version": "4.0.0-r0"
+        },
+        {
+          "id": "CVE-2026-119586",
+          "package": "sqlite-libs",
+          "version": "3.54.1-r0"
+        }
+      ],
+      "dockle": {
+        "fatal": 0,
+        "warn": 0,
+        "info": 1,
+        "skip": 1,
+        "pass": 14
+      },
+      "scannerStatuses": [
+        {
+          "tool": "trivy",
+          "image": "aquasec/trivy:0.77.0",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "tool": "grype",
+          "image": "anchore/grype:v0.122.1",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "tool": "dockle",
+          "image": "goodwithtech/dockle:v0.4.15",
+          "exitCode": 0,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "service": "checkin",
+      "trivyVulnerabilities": 0,
+      "grypeActiveMatches": 0,
+      "grypeIgnoredMatches": [
+        {
+          "id": "CVE-2024-9410",
+          "package": "ada-libs",
+          "version": "4.0.0-r0"
+        },
+        {
+          "id": "CVE-2026-119586",
+          "package": "sqlite-libs",
+          "version": "3.54.1-r0"
+        }
+      ],
+      "dockle": {
+        "fatal": 0,
+        "warn": 0,
+        "info": 1,
+        "skip": 1,
+        "pass": 14
+      },
+      "scannerStatuses": [
+        {
+          "tool": "trivy",
+          "image": "aquasec/trivy:0.77.0",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "tool": "grype",
+          "image": "anchore/grype:v0.122.1",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "tool": "dockle",
+          "image": "goodwithtech/dockle:v0.4.15",
+          "exitCode": 0,
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "syntheticBlockingProof": {
+    "runUrl": "https://github.com/masterkof2021/proyecto-entradas-ya-hackers/actions/runs/48776013155",
+    "synthetic": true,
+    "results": [
+      {
+        "tool": "checkov",
+        "exitCode": 1,
+        "detected": true
+      },
+      {
+        "tool": "osv",
+        "exitCode": 1,
+        "detected": true
+      },
+      {
+        "tool": "trufflehog",
+        "exitCode": 183,
+        "detected": true
+      }
+    ]
+  },
+  "cyberlens": {
+    "before": {
+      "runUrl": "https://github.com/masterkof2021/proyecto-entradas-ya-hackers/actions/runs/48724197522",
+      "scanId": "529731c2-b342-4cfb-a009-2d1d80508da2",
+      "score": 82,
+      "summary": {
+        "total_tests": 6,
+        "vulnerabilities_found": 6,
+        "critical": 0,
+        "high": 1,
+        "medium": 1,
+        "low": 4,
+        "info": 0
+      },
+      "httpChecks": {
+        "total": 20,
+        "failed": 6,
+        "passed": 14
+      },
+      "sha256": "2f13dde19467935e39e433e772bea137415a05cb51361ba8be718bb906539ec7"
+    },
+    "after": {
+      "runUrl": "https://github.com/masterkof2021/proyecto-entradas-ya-hackers/actions/runs/48771228675",
+      "revision": "dcb2aea666e2a60535f836b5b647b0acc78e24ff",
+      "targetAtScan": "https://6c8e901b22dd58.app.lhr.life",
+      "scanId": "9bc2b93f-ab68-432e-b63e-a5e6a6a18549",
+      "status": "completed",
+      "score": 100,
+      "summary": {
+        "total_tests": 0,
+        "vulnerabilities_found": 0,
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "info": 0
+      },
+      "httpChecks": {
+        "total": 19,
+        "failed": 0,
+        "passed": 19
+      },
+      "correctedChecks": [
+        {
+          "name": "hsts_header",
+          "passed": true,
+          "message": "HSTS header present",
+          "severity": "high"
+        },
+        {
+          "name": "x_frame_options",
+          "passed": true,
+          "message": "X-Frame-Options header present",
+          "severity": "medium"
+        },
+        {
+          "name": "referrer_policy",
+          "passed": true,
+          "message": "Referrer-Policy header present",
+          "severity": "low"
+        },
+        {
+          "name": "permissions_policy",
+          "passed": true,
+          "message": "Permissions-Policy header present",
+          "severity": "low"
+        },
+        {
+          "name": "server_disclosure",
+          "passed": true,
+          "message": "Server information hidden",
+          "severity": "low"
+        },
+        {
+          "name": "cache_control",
+          "passed": true,
+          "message": "Cache-Control header present",
+          "severity": "low"
+        }
+      ],
+      "passiveDatabaseChecks": [
+        {
+          "testId": "db_sql_error_disclosure",
+          "passed": true
+        },
+        {
+          "testId": "db_stack_trace_leak",
+          "passed": true
+        },
+        {
+          "testId": "db_engine_banner_disclosure",
+          "passed": true
+        },
+        {
+          "testId": "db_crawler_backup_hint",
+          "passed": true
+        },
+        {
+          "testId": "db_source_map_exposed",
+          "passed": true
+        },
+        {
+          "testId": "db_git_folder_exposed",
+          "passed": true
+        },
+        {
+          "testId": "db_debug_endpoint_exposed",
+          "passed": true
+        },
+        {
+          "testId": "db_robots_txt_analysis",
+          "passed": true
+        }
+      ],
+      "sha256": "930de00009ef8acff35e3569c129127ba615fb7d8aae9c2c04de40697b5d5beb"
+    },
+    "limits": [
+      "Escaneo gratuito externo y pasivo; sin configuracion de base con credenciales",
+      "El detalle del certificado no estuvo disponible en el runtime del proveedor",
+      "La URL de staging es temporal; se conserva como referencia historica"
+    ],
+    "quotaAtVerification": {
+      "runUrl": "https://github.com/masterkof2021/proyecto-entradas-ya-hackers/actions/runs/48771466334",
+      "used": 2,
+      "limit": 5,
+      "remaining": 3,
+      "scanStarted": false
+    }
+  },
+  "tenable": {
+    "status": "pending_provider_activation",
+    "accessRequest": "reported_submitted_by_user",
+    "accountActivationVerified": false,
+    "authenticationVerified": false,
+    "realScansExecuted": 0,
+    "preparation": {
+      "runUrl": "https://github.com/masterkof2021/proyecto-entradas-ya-hackers/actions/runs/48775999467",
+      "conclusion": "success",
+      "providerContacted": false
+    },
+    "negativePreflight": {
+      "runUrl": "https://github.com/masterkof2021/proyecto-entradas-ya-hackers/actions/runs/48776033939",
+      "conclusion": "failure",
+      "expected": true,
+      "reason": "Falta TENABLE_API_TOKEN",
+      "scanMatrix": "skipped"
+    },
+    "requiredConfiguration": [
+      "TENABLE_API_TOKEN (repository secret)",
+      "TENABLE_API_URL (repository variable)"
+    ]
+  },
+  "notes": [
+    "La CI de PR omite proveedores externos; no demuestra Tenable ni el gate completo de main",
+    "El PR permanece en borrador; no se acredita proteccion de rama",
+    "Hadolint diagnostico local y Docker Scout no se presentan como controles aprobados"
+  ],
+  "artifactRetentionDays": 7,
+  "downloadedArtifactChecksums": [
+    {
+      "artifact": "security-checkov",
+      "file": "checkov-status.json",
+      "sha256": "7bc970f19918e40fc0c1c3f5f3c393c23621ea241b114729e0a6025b89156fbc"
+    },
+    {
+      "artifact": "security-checkov",
+      "file": "checkov.json",
+      "sha256": "8749e588ac6563052ba86048baacb5eb2ad63ed82f09204c16aaaf721a8622c8"
+    },
+    {
+      "artifact": "security-gitleaks",
+      "file": "gitleaks-status.json",
+      "sha256": "623afe6db760ab5d3e7a8cc548dedb90ad04d38eaf23022305ea8be563942a7c"
+    },
+    {
+      "artifact": "security-gitleaks",
+      "file": "gitleaks.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "artifact": "security-image-auth",
+      "file": "dockle-auth.json",
+      "sha256": "4903e5bb587b945fa13c1263eeee5ce3227c1efc3ea721eec8ca95f26202b8f7"
+    },
+    {
+      "artifact": "security-image-auth",
+      "file": "dockle-status.json",
+      "sha256": "a96a175f7c216f65ea3a76acb731a433e6967f0845d6d4ad649086c6a52ee9df"
+    },
+    {
+      "artifact": "security-image-auth",
+      "file": "grype-auth.json",
+      "sha256": "532f06b2f4496a459a9bd15a822da287a5035a736f8d56af54b49b4e7d996021"
+    },
+    {
+      "artifact": "security-image-auth",
+      "file": "grype-status.json",
+      "sha256": "1f9398ac1f05670cc9284a8df8eea5f45b7cd1965a71f5a228f0ed96855bdb25"
+    },
+    {
+      "artifact": "security-image-auth",
+      "file": "trivy-auth.json",
+      "sha256": "62c421b251251f1de046054b5092ec128e568629019ea813409dec5752c4388f"
+    },
+    {
+      "artifact": "security-image-auth",
+      "file": "trivy-status.json",
+      "sha256": "de555e8a31dcc10aec8c3dbd035278bd0be384fcc8095bc6e143b215443a1471"
+    },
+    {
+      "artifact": "security-image-checkin",
+      "file": "dockle-checkin.json",
+      "sha256": "4903e5bb587b945fa13c1263eeee5ce3227c1efc3ea721eec8ca95f26202b8f7"
+    },
+    {
+      "artifact": "security-image-checkin",
+      "file": "dockle-status.json",
+      "sha256": "163071b683b1c424e4e41284c695704350369790328cecc9a072470942d7f5b3"
+    },
+    {
+      "artifact": "security-image-checkin",
+      "file": "grype-checkin.json",
+      "sha256": "cb21b36e7be70bd34ca2cad566c6cf4981c569e805af27801fd6cfe00805cda9"
+    },
+    {
+      "artifact": "security-image-checkin",
+      "file": "grype-status.json",
+      "sha256": "f6cd864690cedcd50ff7f3e2139988293adfc584ab059f528d19ef936417d486"
+    },
+    {
+      "artifact": "security-image-checkin",
+      "file": "trivy-checkin.json",
+      "sha256": "87626b4c7659d61e4e31209159f8af284229ec1b856402fccc461c25602c0111"
+    },
+    {
+      "artifact": "security-image-checkin",
+      "file": "trivy-status.json",
+      "sha256": "bf122a84c1411c08fb8f2757a9a08bb02ef94d11eae4b582cf45192a29eedeed"
+    },
+    {
+      "artifact": "security-image-events",
+      "file": "dockle-events.json",
+      "sha256": "4903e5bb587b945fa13c1263eeee5ce3227c1efc3ea721eec8ca95f26202b8f7"
+    },
+    {
+      "artifact": "security-image-events",
+      "file": "dockle-status.json",
+      "sha256": "18a5e9866afe3fc7820f8bfe53936016723eca332d7a5242fc75bddc715ab717"
+    },
+    {
+      "artifact": "security-image-events",
+      "file": "grype-events.json",
+      "sha256": "0d23a48f5f34c4d02c8abf0a2c36de8849d0135e2b02a53f0c3340b95b34da1a"
+    },
+    {
+      "artifact": "security-image-events",
+      "file": "grype-status.json",
+      "sha256": "6614aad761261f0508e2191365013501b977cdda795227ee268858b6c043256f"
+    },
+    {
+      "artifact": "security-image-events",
+      "file": "trivy-events.json",
+      "sha256": "05055e242fb71cd424b996b02ba88f2a5f850dad0e70c48e5e713e893eea2670"
+    },
+    {
+      "artifact": "security-image-events",
+      "file": "trivy-status.json",
+      "sha256": "8a700c59a0b1cd2b865a45093b701d38cde9b4dd464f79afbc10bc2aeb98f569"
+    },
+    {
+      "artifact": "security-image-notifications",
+      "file": "dockle-notifications.json",
+      "sha256": "4903e5bb587b945fa13c1263eeee5ce3227c1efc3ea721eec8ca95f26202b8f7"
+    },
+    {
+      "artifact": "security-image-notifications",
+      "file": "dockle-status.json",
+      "sha256": "a8f0132b160358f4dc294142f5e1d535dbd58547ab996d5045c6950596c9a5f7"
+    },
+    {
+      "artifact": "security-image-notifications",
+      "file": "grype-notifications.json",
+      "sha256": "ab51435ccb5120306107a7154448c9d95c1425501a25d1d06d77627ac7fe657d"
+    },
+    {
+      "artifact": "security-image-notifications",
+      "file": "grype-status.json",
+      "sha256": "84176ab5c336b49661e0ccb3142f66e9ada7f2ef68ba8466be362dad332d7116"
+    },
+    {
+      "artifact": "security-image-notifications",
+      "file": "trivy-notifications.json",
+      "sha256": "f54cbe4322cdb92227d5d2d381f3a6bcb7c559e1fb5c1393142f83bb04abc2c6"
+    },
+    {
+      "artifact": "security-image-notifications",
+      "file": "trivy-status.json",
+      "sha256": "da1dd174f1b06689222d7cc4c421a04c87873ff3f618aa97ce35fbb8589a5b74"
+    },
+    {
+      "artifact": "security-image-orders",
+      "file": "dockle-orders.json",
+      "sha256": "4903e5bb587b945fa13c1263eeee5ce3227c1efc3ea721eec8ca95f26202b8f7"
+    },
+    {
+      "artifact": "security-image-orders",
+      "file": "dockle-status.json",
+      "sha256": "bf56ddcf9193b712b6b9c6bc0194917a210bd60f6762329c0aa7b5de679654aa"
+    },
+    {
+      "artifact": "security-image-orders",
+      "file": "grype-orders.json",
+      "sha256": "4fd7a7bb077f02b73b71442e00be90b3703470c0d077cc8503c406fc4d822a39"
+    },
+    {
+      "artifact": "security-image-orders",
+      "file": "grype-status.json",
+      "sha256": "755ab2553b5828337d5c55ea28bd7846c5f1843d4f851988e062c069b880946b"
+    },
+    {
+      "artifact": "security-image-orders",
+      "file": "trivy-orders.json",
+      "sha256": "fa8acc77beb4c91a3224ee2c432b58ab23c64ca8d70d2fa3b0c727f130187e66"
+    },
+    {
+      "artifact": "security-image-orders",
+      "file": "trivy-status.json",
+      "sha256": "717ee88f23afe9e4904d9f88a62c0b3265d756122f2ad78188db8e45cf293105"
+    },
+    {
+      "artifact": "security-image-payments",
+      "file": "dockle-payments.json",
+      "sha256": "4903e5bb587b945fa13c1263eeee5ce3227c1efc3ea721eec8ca95f26202b8f7"
+    },
+    {
+      "artifact": "security-image-payments",
+      "file": "dockle-status.json",
+      "sha256": "ed46444a367d271a388c4041451254132e54df025fed3bfe097df0f3ecfb4a51"
+    },
+    {
+      "artifact": "security-image-payments",
+      "file": "grype-payments.json",
+      "sha256": "cc2cd26dbfa5ce0215b3f20f79b827063901a889a25d143e2f563f8a7f737a3e"
+    },
+    {
+      "artifact": "security-image-payments",
+      "file": "grype-status.json",
+      "sha256": "94597aa025c78a2ddcda1c7b72a343a3d6a4a86367885a73145a08f97bd79a51"
+    },
+    {
+      "artifact": "security-image-payments",
+      "file": "trivy-payments.json",
+      "sha256": "cc11cf75cbe07f6129d2fa3df795762ec63adc9fe65c4063bc75847db538e6ef"
+    },
+    {
+      "artifact": "security-image-payments",
+      "file": "trivy-status.json",
+      "sha256": "69e85dcd42b6986b3c98a6d02292dd83c59c7ac0e14104dbaaf5f35b5c945ce3"
+    },
+    {
+      "artifact": "security-image-tickets",
+      "file": "dockle-status.json",
+      "sha256": "7ff7a97f6a30d5f83ce4e0e84ce217fc6c202815fd5bfa79fe8c6435aff16f27"
+    },
+    {
+      "artifact": "security-image-tickets",
+      "file": "dockle-tickets.json",
+      "sha256": "4903e5bb587b945fa13c1263eeee5ce3227c1efc3ea721eec8ca95f26202b8f7"
+    },
+    {
+      "artifact": "security-image-tickets",
+      "file": "grype-status.json",
+      "sha256": "31a12de76d7d455192e7cbf87e261d95c5aaa7252ff83a73a8f2f0d9fd4184eb"
+    },
+    {
+      "artifact": "security-image-tickets",
+      "file": "grype-tickets.json",
+      "sha256": "48f99c9c44f4febca983d7a2259e1b0eda6607e45aef96279f8231ea0e4b058f"
+    },
+    {
+      "artifact": "security-image-tickets",
+      "file": "trivy-status.json",
+      "sha256": "c377f2cbafee32583a958badda9905cc283eaf8a3d2a2140a60e48c582e89b24"
+    },
+    {
+      "artifact": "security-image-tickets",
+      "file": "trivy-tickets.json",
+      "sha256": "b607bdef8d1c68f28490fda0f0c3e3b008d7918eb752965aaa81c805b6598904"
+    },
+    {
+      "artifact": "security-image-web",
+      "file": "dockle-status.json",
+      "sha256": "45e799d75338d0462e9e3e88725b2b01c82211bd76be18c4d913b1f06817bcd5"
+    },
+    {
+      "artifact": "security-image-web",
+      "file": "dockle-web.json",
+      "sha256": "4903e5bb587b945fa13c1263eeee5ce3227c1efc3ea721eec8ca95f26202b8f7"
+    },
+    {
+      "artifact": "security-image-web",
+      "file": "grype-status.json",
+      "sha256": "560ae7e19c7c113ac649601e655d6b9ec5366ed0917214eaee22e132a697f223"
+    },
+    {
+      "artifact": "security-image-web",
+      "file": "grype-web.json",
+      "sha256": "4d56c770a67a59b496435745896dc1fdd6508a93d978ae93c3de760017e2a6c9"
+    },
+    {
+      "artifact": "security-image-web",
+      "file": "trivy-status.json",
+      "sha256": "e95c89c0bd9cdf5d0cab501e08e8c6f2775238035edab359aab2e9a315bad7e9"
+    },
+    {
+      "artifact": "security-image-web",
+      "file": "trivy-web.json",
+      "sha256": "abff9c303c6b93c2a9f0825c5f82d5a97c787041d527809a6c457410b39af6f7"
+    },
+    {
+      "artifact": "security-osv",
+      "file": "osv-status.json",
+      "sha256": "0e302c26db8bd718ff89014dc9a6882ffaf2e3b3bf6bddc332d701d2931612ba"
+    },
+    {
+      "artifact": "security-osv",
+      "file": "osv.json",
+      "sha256": "54345d5194d238b6017d0f3181f392109ce35023cc6b4bdfa8c134943dcb578e"
+    },
+    {
+      "artifact": "security-semgrep",
+      "file": "semgrep-status.json",
+      "sha256": "f94795b57efe7a95ddd0473949c1525b0bda9e68c8fc59ed19f83f2954826685"
+    },
+    {
+      "artifact": "security-semgrep",
+      "file": "semgrep.json",
+      "sha256": "8d5227e1144ac64bfb24d8842a569f8351e9ade14b588a652e0693f1a0bf0162"
+    },
+    {
+      "artifact": "security-trufflehog",
+      "file": "trufflehog-status.json",
+      "sha256": "c5eade93b2e0e5b54faf3edad9c55adc827fadfd4af55a67b79d350fe350dc6f"
+    },
+    {
+      "artifact": "security-trufflehog",
+      "file": "trufflehog.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    }
+  ]
+}

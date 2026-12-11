@@ -7,14 +7,15 @@ COPY tsconfig.json ./
 COPY shared ./shared
 COPY scripts/build-web.ts ./scripts/build-web.ts
 COPY web ./web
-RUN npm run build:web
+ARG SOURCE_REVISION=local
+RUN SOURCE_REVISION=$SOURCE_REVISION npm run build:web
 
 FROM alpine:3.23@sha256:469c9ea410b9215eaee7976ba6c0639039b444be8e5d638f7abbada189971eb2 AS runtime-files
-RUN apk upgrade --no-cache && apk add --no-cache 'nginx~1.28' ca-certificates gcc musl-dev
+RUN apk upgrade --no-cache && apk add --no-cache 'nginx~1.28' 'nginx-mod-http-headers-more~1.28' ca-certificates gcc musl-dev
 COPY docker/http-health.c /http-health.c
 RUN cc -Os -static -s -o /usr/bin/http-health /http-health.c
 COPY docker/minimal-rootfs.sh /minimal-rootfs.sh
-RUN sh /minimal-rootfs.sh /usr/sbin/nginx /usr/bin/http-health \
+RUN sh /minimal-rootfs.sh /usr/sbin/nginx /usr/bin/http-health /usr/lib/nginx/modules/ngx_http_headers_more_filter_module.so \
     && mkdir -p /rootfs/etc/nginx \
     && cp /etc/nginx/mime.types /rootfs/etc/nginx/mime.types
 

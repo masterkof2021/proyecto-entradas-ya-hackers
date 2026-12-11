@@ -1,0 +1,187 @@
+name: Seguridad EntradasYa
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Verificar compilacion y controles
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build:web
+      - run: node --test scripts/security/security.test.mjs scripts/security/tenable-config.test.mjs
+      - name: Demostrar bloqueo real de los tres escaneres extra
+        run: npm run security:smoke
+
+  source:
+    name: Codigo y Dockerfiles / ${{ matrix.scanner }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        scanner: [gitleaks, semgrep, checkov, osv, trufflehog]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - run: node scripts/security/scan.mjs ${{ matrix.scanner }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: security-${{ matrix.scanner }}
+          path: .local/security/${{ matrix.scanner }}/*.json
+          include-hidden-files: true
+          retention-days: 7
+          if-no-files-found: warn
+
+  images:
+    name: Imagen / ${{ matrix.service }}
+    needs: [verify, source]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [web, auth, events, orders, payments, tickets, notifications, checkin]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - name: Construir imagen del servicio
+        env:
+          SERVICE: ${{ matrix.service }}
+        run: |
+          file="services/$SERVICE/Dockerfile"
+          if [ "$SERVICE" = web ]; then file=web/Dockerfile; fi
+          docker build --build-arg "SOURCE_REVISION=$GITHUB_SHA" --label "org.opencontainers.image.revision=$GITHUB_SHA" --file "$file" --tag "eya-win-$SERVICE:ci" .
+          mkdir -p ".local/security/$SERVICE"
+          docker save --output ".local/security/$SERVICE/image.tar" "eya-win-$SERVICE:ci"
+      - name: Verificar runtime actualizado y ausencia de CLI SQLite
+        if: matrix.service != 'web'
+        env:
+          SERVICE: ${{ matrix.service }}
+        run: |
+          docker run --rm --network none --read-only \
+            --mount "type=bind,source=$PWD/scripts/security/verify-runtime.mjs,target=/app/security-runtime-check.mjs,readonly" \
+            --entrypoint /usr/bin/node "eya-win-$SERVICE:ci" /app/security-runtime-check.mjs
+      - name: Trivy / CVE de imagen
+        run: node scripts/security/scan.mjs trivy ${{ matrix.service }}
+      - name: Grype / segunda base de CVE
+        run: node scripts/security/scan.mjs grype ${{ matrix.service }}
+      - name: Dockle / configuracion de imagen
+        run: node scripts/security/scan.mjs dockle ${{ matrix.service }}
+      - name: Exigir configuracion Tenable en main
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          TENABLE_API_TOKEN: ${{ secrets.TENABLE_API_TOKEN }}
+          TENABLE_API_URL: ${{ vars.TENABLE_API_URL }}
+        run: node scripts/security/tenable-config.mjs
+      - name: Tenable Cloud Security / imagen del servicio
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: tenable/cloud-security-actions/container-image/scan@2154c8e0de005d19ca3fa59306443885c658bf60 # v1
+        with:
+          api-token: ${{ secrets.TENABLE_API_TOKEN }}
+          api-url: ${{ vars.TENABLE_API_URL }}
+          name: eya-win-${{ matrix.service }}:ci
+          min-severity: information
+          fail-on-min-severity: low
+          output-file-formats: json
+          output-file-name: tenable-${{ matrix.service }}
+          output-path: .local/security/${{ matrix.service }}
+          silent: 'true'
+          summary: 'false'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: security-image-${{ matrix.service }}
+          path: .local/security/${{ matrix.service }}/*.json
+          include-hidden-files: true
+          retention-days: 7
+
+  external:
+    name: DAST obligatorio / CyberLens AI
+    needs: [images]
+    # Los PR no reciben credenciales de servicios externos. La promocion solo se valida en main.
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    environment: security-staging
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - name: Ejecutar y exigir resultado seguro
+        run: |
+          node scripts/security/verify-staging.mjs
+          node scripts/security/verify-headers.mjs
+          node scripts/security/cyberlens.mjs
+        env:
+          SECURITY_TARGET_URL: ${{ vars.SECURITY_TARGET_URL }}
+          CYBERLENS_API_BASE_URL: ${{ vars.CYBERLENS_API_BASE_URL }}
+          CYBERLENS_API_KEY: ${{ secrets.CYBERLENS_API_KEY }}
+          SECURITY_STAGING_REVISION: ${{ vars.SECURITY_STAGING_REVISION }}
+          EXPECTED_REVISION: ${{ github.sha }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: security-cyberlens
+          path: .local/security/external/*.json
+          include-hidden-files: true
+          retention-days: 7
+
+  gate:
+    name: Security gate
+    if: always()
+    needs: [verify, source, images, external]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Bloquear ante fallo, cancelacion o escaneo omitido
+        env:
+          VERIFY: ${{ needs.verify.result }}
+          SOURCE: ${{ needs.source.result }}
+          IMAGES: ${{ needs.images.result }}
+          EXTERNAL: ${{ needs.external.result }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          test "$VERIFY" = success
+          test "$SOURCE" = success
+          test "$IMAGES" = success
+          if [ "$EVENT" = pull_request ]; then
+            test "$EXTERNAL" = skipped
+            echo 'CI aprobada. DAST externo obligatorio antes de promocionar desde main.' >> "$GITHUB_STEP_SUMMARY"
+          else
+            test "$EXTERNAL" = success
+            echo 'Controles de codigo, imagenes y DAST aprobados.' >> "$GITHUB_STEP_SUMMARY"
+          fi

@@ -1,4 +1,4 @@
-import { copyFile, cp } from "node:fs/promises";
+import { copyFile, cp, mkdir, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 
@@ -17,3 +17,7 @@ await build({
 await copyFile(file("../web/index.html"), file("../web/dist/index.html"));
 
 await cp(file("../web/public/"), file("../web/dist/"), { recursive: true });
+const revision = process.env.SOURCE_REVISION ?? 'local';
+if (revision !== 'local' && !/^[a-f0-9]{40}$/.test(revision)) throw new Error('SOURCE_REVISION invalida.');
+await mkdir(file('../web/dist/.well-known/'), { recursive: true });
+await writeFile(file('../web/dist/.well-known/entradasya-revision.json'), JSON.stringify({ revision }) + '\n');
