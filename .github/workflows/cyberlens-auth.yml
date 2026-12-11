@@ -1,0 +1,35 @@
+name: CyberLens AI - Prueba de autenticacion
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, security/escaneos-cyberlens-tenable]
+    paths:
+      - .github/workflows/cyberlens-auth.yml
+      - scripts/security/cyberlens-auth.mjs
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cyberlens-auth
+  cancel-in-progress: false
+
+jobs:
+  authenticate:
+    name: Consultar cuota sin iniciar escaneos
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    environment: security-staging
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - name: GET /quota autenticado
+        run: node scripts/security/cyberlens-auth.mjs
+        env:
+          CYBERLENS_API_BASE_URL: ${{ vars.CYBERLENS_API_BASE_URL }}
+          CYBERLENS_API_KEY: ${{ secrets.CYBERLENS_API_KEY }}

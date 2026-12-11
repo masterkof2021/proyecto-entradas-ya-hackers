@@ -77,7 +77,13 @@ El workflow compara la revision declarada del staging con `${{ github.sha }}`. *
 
 El cliente espera 35 segundos entre solicitudes para respetar el limite publicado de 2 solicitudes/minuto del plan gratuito. Tiene un limite global de 20 minutos y 30 segundos por solicitud. No sigue redirecciones ni envia la clave a la `poll_url` recibida. Guarda el informe antes de evaluar los hallazgos. Una cuota agotada, un contrato JSON distinto o un escaneo no completado fallan; no equivalen a cero vulnerabilidades.
 
-Los limites, planes y formatos de servicio pueden cambiar. Verificar la respuesta real de la cuenta antes de considerar validada la integracion. Actualmente no hay cuenta, clave ni staging; su ejecucion real queda pendiente de esa configuracion.
+Los limites, planes y formatos de servicio pueden cambiar. Verificar la respuesta real de la cuenta antes de considerar validada la integracion. La cuenta CyberLens AI ya se creo y el secret `CYBERLENS_API_KEY` esta registrado en `security-staging`, junto con la URL de API. La URL de staging y su revision desplegada siguen pendientes; por ello aun no se debe iniciar el escaneo DAST.
+
+### Prueba de autenticacion sin consumir escaneos
+
+El workflow `cyberlens-auth.yml` consulta una sola vez **GET /quota** usando el secret de `security-staging`. No importa el cliente de escaneo ni hace POST `/scan`; no necesita URL de staging. Se ejecuta manualmente o al cambiar sus archivos en main o en la rama de implementacion `security/escaneos-cyberlens-tenable`. No se dispara desde pull requests.
+
+`scripts/security/cyberlens-auth.mjs` valida el endpoint oficial exacto, impide redirecciones y exige HTTP 200 con confirmacion JSON de exito. Solo imprime el resultado de autenticacion y campos numericos conocidos de cuota; no imprime la clave, cabeceras ni la respuesta completa. Un 401, error de red, timeout, JSON invalido o destino distinto hace fallar el job. Aprobar esta prueba valida el acceso a la API; no demuestra que la aplicacion haya pasado un escaneo.
 
 ## Comandos locales
 
