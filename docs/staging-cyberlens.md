@@ -17,6 +17,18 @@ El comando espera a confirmar desde la URL HTTPS el SHA, la salud HTTP y el rech
 
 Cloudflare Quick Tunnels no requiere una cuenta ni un dominio, pero no garantiza disponibilidad y el hostname cambia al crear otro tunel. La URL depende de que Docker y este equipo sigan activos. [Documentacion oficial](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/).
 
+### Alternativa si Cloudflare devuelve HTTP 429
+
+El 11 de diciembre de 2026 Cloudflare no pudo aprovisionar el tunel por limite temporal. Se habilito la alternativa:
+
+```powershell
+node scripts/security/staging-ssh-tunnel.mjs
+```
+
+Reutiliza las ocho imagenes ya desplegadas; toma su revision OCI y exige que coincidan. Verifica la clave ED25519 de localhost.run contra [la huella publicada por el proveedor](https://localhost.run/docs/security), usa `StrictHostKeyChecking=yes` y monta un known_hosts dedicado de solo lectura. El conector corre como nobody en un contenedor separado, sin capacidades y con raiz de solo lectura; solo reenvia `web:8080`. No usa claves SSH personales ni publica puertos administrativos.
+
+La URL temporal puede pertenecer a `*.app.lhr.life`. El script comprueba su endpoint de revision y el bloqueo de escrituras antes de guardar deployment.json. No confunde el SHA de este cambio de infraestructura con el SHA que ya tienen las imagenes de la aplicacion. El mismo comando `staging.mjs stop` detiene el conector, pues usa el nombre y etiqueta de staging. [Funcionamiento de HTTPS en localhost.run](https://localhost.run/docs/cli).
+
 ## Configurar GitHub y pedir el escaneo
 
 Tras verificar la URL publica, configurar en el environment `security-staging`:
