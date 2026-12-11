@@ -8,7 +8,20 @@ const count = (value, field) => Number.isSafeInteger(value) && value >= 0 ? valu
 export function validateResult(data, scanId, target) {
   if (data?.status !== 'completed' || data.scan_id !== scanId || data.url !== target) fail('Resultado de CyberLens no corresponde al escaneo solicitado.');
   const summary = data.summary;
-  if (!summary || count(summary.total_tests, 'total_tests') === 0) fail('CyberLens no ejecuto pruebas.');
+  if (!summary) fail('CyberLens no devolvio el resumen de pruebas.');
+  let totalTests = count(summary.total_tests, 'total_tests');
+  // La respuesta real del proveedor puede contar hallazgos en summary.total_tests.
+  // Verificar las pruebas enumeradas y sus conteos en vez de confundir cero hallazgos con cero pruebas.
+  if (data.headers_analysis) {
+    const { tests, summary: checks } = data.headers_analysis;
+    if (!Array.isArray(tests) || tests.some(test => typeof test.passed !== 'boolean') || !checks) fail('Informe de pruebas HTTP incompleto.');
+    totalTests = count(checks.total, 'headers_analysis.total');
+    const passed = count(checks.passed, 'headers_analysis.passed');
+    const failed = count(checks.failed, 'headers_analysis.failed');
+    if (totalTests !== tests.length || passed + failed !== totalTests || failed !== tests.filter(test => !test.passed).length) fail('Conteos HTTP inconsistentes.');
+    if (failed > 0) fail('CyberLens encontro comprobaciones HTTP fallidas.');
+  }
+  if (totalTests === 0) fail('CyberLens no ejecuto pruebas.');
   const vulnerabilities = count(summary.vulnerabilities_found, 'vulnerabilities_found');
   for (const level of ['critical', 'high', 'medium', 'low']) {
     if (count(summary[level], level) > 0) fail(`CyberLens encontro vulnerabilidades ${level}.`);
@@ -18,7 +31,7 @@ export function validateResult(data, scanId, target) {
   // No aceptar discrepancias entre el resumen y el detalle ni resultados inconclusos.
   if (data.vulnerabilities.length > 0) fail('CyberLens devolvio hallazgos en el detalle.');
   if (summary.inconclusive > 0 || data.inconclusive === true) fail('CyberLens devolvio pruebas inconclusas.');
-  return { scanId, status: 'passed', tests: summary.total_tests, vulnerabilities: 0 };
+  return { scanId, status: 'passed', tests: totalTests, vulnerabilities: 0 };
 }
 
 export async function scanCyberlens(env = process.env, options = {}) {

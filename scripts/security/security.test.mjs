@@ -36,6 +36,16 @@ const fake = (rows, calls = []) => async (url, options) => {
 test('acepta solo un escaneo terminado, con pruebas y sin hallazgos', () => {
   assert.equal(validateResult(clean(), 'current-run', target).status, 'passed');
 });
+test('verifica las pruebas HTTP enumeradas aunque el resumen superior cuente solo hallazgos', () => {
+  const result = clean();
+  result.summary.total_tests = 0;
+  result.headers_analysis = { tests: Array.from({ length: 20 }, (_, i) => ({ testId: `check-${i}`, passed: true })), summary: { total: 20, passed: 20, failed: 0 } };
+  assert.equal(validateResult(result, 'current-run', target).tests, 20);
+  result.headers_analysis.tests[0].passed = false;
+  assert.throws(() => validateResult(result, 'current-run', target), /inconsistentes/);
+  result.headers_analysis.summary = { total: 20, passed: 19, failed: 1 };
+  assert.throws(() => validateResult(result, 'current-run', target), /fallidas/);
+});
 test('bloquea todas las severidades y discrepancias del resumen', () => {
   for (const level of ['critical', 'high', 'medium', 'low']) {
     const result = clean(); result.summary[level] = 1;

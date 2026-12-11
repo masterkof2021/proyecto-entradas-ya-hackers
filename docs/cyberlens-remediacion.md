@@ -31,3 +31,5 @@ node scripts/security/verify-headers.mjs URL_DEL_STAGING
 ```
 
 El staging se reconstruye desde un commit guardado. Su URL y el SHA comprobado se actualizan en las variables de `security-staging` y en el despliegue de GitHub. La solicitud de escaneo es un cambio de control separado; el job hace checkout del SHA realmente desplegado y no lo confunde con el SHA de esa solicitud. Las observaciones no se suprimen: el segundo informe de CyberLens decide si el gate aprueba.
+
+El primer informe demostro que `summary.total_tests` no coincide con las pruebas enumeradas (6 frente a 20). Cuando existe `headers_analysis`, el cliente comprueba la lista de pruebas, sus estados booleanos y los conteos total/aprobadas/fallidas. Solo acepta cero fallos si hay pruebas efectivamente enumeradas y los conteos coinciden; tambien exige resumen y detalle de vulnerabilidades vacios. Asi no confunde cero hallazgos con cero pruebas ni aprueba un resumen contradictorio. Esta situacion tiene una prueba de regresion.
