@@ -28,6 +28,10 @@ if (run('git', ['status', '--porcelain', '--untracked-files=no'], { capture: tru
 }
 mkdirSync(dir, { recursive: true });
 launch('start');
+if (previous?.provider === 'localhost.run') {
+  run(process.execPath, ['scripts/security/staging-ssh-tunnel.mjs']);
+  process.exit(0);
+}
 const services = ['web', 'auth', 'events', 'orders', 'payments', 'tickets', 'notifications', 'checkin'];
 const images = services.map(service => {
   const instance = JSON.parse(docker(['inspect', `eya-scan-${service}`], { capture: true }))[0];
