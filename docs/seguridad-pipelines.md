@@ -1,5 +1,7 @@
 # Seguridad de EntradasYa
 
+Estado consolidado de entrega: [informe con resultados y enlaces](informe-entrega-seguridad.md) y [evidencias verificadas](evidencias-entrega-seguridad.json). La CI y CyberLens aprobaron; Tenable permanece pendiente de activacion del proveedor.
+
 ## Contexto de la tarea
 
 Se revisaron el proyecto local, `masterkof2021/proyecto-entradas-ya-hackers` y los subtitulos del [video de clase, 01:05:20 a 02:33:40](https://www.youtube.com/watch?v=bIBmGsUOFzk&t=3920s). La transcripcion consultada queda localmente en `.local/video-seguridad-tramo.json`, excluida de Git.
@@ -73,11 +75,11 @@ Crear el environment de GitHub **security-staging** y configurar:
 | Variable | `SECURITY_TARGET_URL` | URL HTTPS de EntradasYa accesible desde CyberLens y autorizada para pruebas |
 | Variable | `SECURITY_STAGING_REVISION` | SHA completo de la revision desplegada en ese entorno |
 
-El workflow compara la revision declarada del staging con `${{ github.sha }}`. **Esto es una declaracion de configuracion, no una comprobacion remota de la version:** debe actualizarla el responsable o futuro pipeline de despliegue solo despues de desplegar esa revision. No se despliega un staging automaticamente. Una URL `localhost` de este equipo no es accesible para CyberLens.
+El workflow principal compara la revision declarada del staging con `${{ github.sha }}` y `verify-staging.mjs` comprueba tambien por HTTPS el SHA publicado en `/.well-known/entradasya-revision.json`. El workflow independiente de CyberLens hace checkout de la revision realmente desplegada. Las variables se actualizan despues de desplegar y verificar esa revision; no se confunde un commit posterior de documentacion con el codigo evaluado. Una URL `localhost` de este equipo no es accesible para CyberLens.
 
 El cliente espera 35 segundos entre solicitudes para respetar el limite publicado de 2 solicitudes/minuto del plan gratuito. Tiene un limite global de 20 minutos y 30 segundos por solicitud. No sigue redirecciones ni envia la clave a la `poll_url` recibida. Guarda el informe antes de evaluar los hallazgos. Una cuota agotada, un contrato JSON distinto o un escaneo no completado fallan; no equivalen a cero vulnerabilidades.
 
-Los limites, planes y formatos de servicio pueden cambiar. Verificar la respuesta real de la cuenta antes de considerar validada la integracion. La cuenta CyberLens AI ya se creo y el secret `CYBERLENS_API_KEY` esta registrado en `security-staging`, junto con la URL de API. La URL de staging y su revision desplegada siguen pendientes; por ello aun no se debe iniciar el escaneo DAST.
+Los limites, planes y formatos de servicio pueden cambiar. La cuenta CyberLens AI se creo y el secret `CYBERLENS_API_KEY` esta registrado en `security-staging`. El staging y su revision se verificaron y el [segundo escaneo real aprobo con 100/100 y cero vulnerabilidades](cyberlens-remediacion.md). La URL es temporal y puede rotar; debe comprobarse antes de otra ejecucion. Tenable sigue pendiente de activacion y credenciales.
 
 ### Prueba de autenticacion sin consumir escaneos
 
@@ -122,7 +124,7 @@ Los informes estan en `.local/security/` y `.local/docker/security/`, excluidos 
 
 Las pruebas unitarias comprueban rechazo de hallazgos de todas las severidades, resultados incompletos, resultados de otra ejecucion, errores HTTP, estados fallidos, timeout, configuracion ausente y staging desactualizado. Son simulaciones del contrato HTTP; no reemplazan un escaneo real del proveedor.
 
-La evidencia de esta preparacion se registra en `docs/evidencia-seguridad.json`. Diferencia los escaneos locales reales, muestras sinteticas y verificaciones pendientes. Las imagenes locales historicas no se presentan como reconstrucciones del nuevo commit.
+La evidencia inicial se conserva como registro historico en `docs/evidencia-seguridad.json`. El estado de entrega actualizado esta en `docs/evidencias-entrega-seguridad.json` y el informe de entrega. Se diferencian escaneos reales, muestras sinteticas y verificaciones pendientes; las imagenes historicas no se presentan como reconstrucciones del nuevo commit.
 
 ## Correccion del seed Docker (11 de diciembre de 2026)
 

@@ -221,7 +221,10 @@
     "result": "parser incompatible con HEALTHCHECK --start-interval",
     "mandatory": false
   },
-  "pending": [
+  "recordType": "historical_initial_assessment",
+  "currentEvidenceFile": "docs/evidencias-entrega-seguridad.json",
+  "recordNote": "Estado inicial conservado para trazabilidad. Sus pendientes y hallazgos corresponden a esa evaluacion, no al cierre de entrega.",
+  "pendingAtInitialAssessment": [
     "Cuenta/licencia y API token de Tenable Cloud Security",
     "Cuenta y API key de CyberLens AI",
     "Staging HTTPS y revision desplegada para CyberLens",
