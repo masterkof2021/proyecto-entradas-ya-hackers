@@ -13,6 +13,11 @@ for executable in "$@"; do
     copy_file "$library"
   done
 done
+# No copiar la CLI SQLite ni una shell: CVE-2026-119586 afecta .recover de sqlite3,
+# no a libsqlite3. Esta comprobacion respalda la excepcion limitada de Grype.
+test ! -e /rootfs/usr/bin/sqlite3
+test ! -e /rootfs/usr/bin/sqlite
+test ! -e /rootfs/bin/sh
 copy_file /etc/ssl/certs/ca-certificates.crt
 ln -s certs/ca-certificates.crt /rootfs/etc/ssl/cert.pem
 if [ -d /usr/share/icu ]; then

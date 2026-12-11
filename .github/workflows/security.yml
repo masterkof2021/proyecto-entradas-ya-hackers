@@ -84,6 +84,14 @@ jobs:
           docker build --file "$file" --tag "eya-win-$SERVICE:ci" .
           mkdir -p ".local/security/$SERVICE"
           docker save --output ".local/security/$SERVICE/image.tar" "eya-win-$SERVICE:ci"
+      - name: Verificar runtime actualizado y ausencia de CLI SQLite
+        if: matrix.service != 'web'
+        env:
+          SERVICE: ${{ matrix.service }}
+        run: |
+          docker run --rm --network none --read-only \
+            --mount "type=bind,source=$PWD/scripts/security/verify-runtime.mjs,target=/app/security-runtime-check.mjs,readonly" \
+            --entrypoint /usr/bin/node "eya-win-$SERVICE:ci" /app/security-runtime-check.mjs
       - name: Trivy / CVE de imagen
         run: node scripts/security/scan.mjs trivy ${{ matrix.service }}
       - name: Grype / segunda base de CVE

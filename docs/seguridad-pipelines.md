@@ -30,7 +30,7 @@ El usuario confirmo que CyberLens/Tenable son obligatorios y autorizo usar **Cyb
 | **Tenable Cloud Security** | **Obligatorio** | Cada una de las ocho imagenes construidas en el runner | LOW o superior; errores y credenciales ausentes tambien bloquean |
 | **CyberLens AI** | **Obligatorio** | URL HTTPS del entorno de pruebas | Cualquier vulnerabilidad, pruebas vacias/inconclusas, informe incompleto, fallo HTTP, timeout o revision incorrecta |
 
-Las severidades son propias de cada herramienta. No hay exclusiones de CVE ni opciones para ignorar vulnerabilidades sin solucion. No se contactan proveedores para verificar los secretos encontrados por TruffleHog. Su informe local conserva solo detector, estado de verificacion y ubicacion, sin campos Raw/RawV2.
+Las severidades son propias de cada herramienta. Grype aplica unicamente las dos excepciones por CVE/paquete/version justificadas en [la remediacion y sus evidencias](grype-remediacion.md); no se ignoran paquetes completos ni vulnerabilidades sin solucion. No se contactan proveedores para verificar los secretos encontrados por TruffleHog. Su informe local conserva solo detector, estado de verificacion y ubicacion, sin campos Raw/RawV2.
 
 Hadolint esta disponible para diagnostico local, pero **no forma parte del check obligatorio**: la version 2.16.1 rechaza `HEALTHCHECK --start-interval=250ms`, valido en Docker moderno, con DL1000. No se elimina esa opcion del proyecto para acomodar el parser. Checkov valida los ocho Dockerfiles. Docker Scout no se integra: sus controles de imagen quedan cubiertos aqui por Trivy/Grype/Tenable; no se afirma que se haya ejecutado Scout.
 
@@ -40,7 +40,7 @@ El archivo `.github/workflows/security.yml` se ejecuta en push a `main`, en pull
 
 1. `verify` instala dependencias, comprueba tipos, construye el frontend, prueba el control de CyberLens y demuestra el bloqueo de los tres extras con muestras sinteticas.
 2. `source` ejecuta cinco jobs independientes: Gitleaks, Semgrep, Checkov, OSV y TruffleHog.
-3. Solo si ambas etapas aprueban, `images` construye ocho imagenes, una por job. Exporta cada imagen y ejecuta Trivy, Grype y Dockle sin montar el socket Docker en esos escaneres.
+3. Solo si ambas etapas aprueban, `images` construye ocho imagenes, una por job. Verifica el runtime actualizado de los backends y la ausencia de la CLI SQLite; exporta cada imagen y ejecuta Trivy, Grype y Dockle sin montar el socket Docker en esos escaneres.
 4. En `main`, cada job de imagen exige configuracion y ejecuta Tenable con la accion oficial. Si un paso falla, no se ejecuta el siguiente paso de analisis de ese job; los jobs independientes pueden terminar para conservar evidencia.
 5. Solo despues de aprobar las ocho imagenes, `external` ejecuta CyberLens AI contra el staging configurado.
 6. `Security gate` corre incluso cuando hay fallos. Exige exito en todas las etapas pertinentes; un error, cancelacion o salto inesperado produce fallo.

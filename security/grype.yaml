@@ -1,0 +1,17 @@
+# Revisado: 2026-12-11. Alcance y evidencias: docs/grype-remediacion.md.
+# Todas las propiedades de cada regla deben coincidir; no se ignora el paquete completo.
+ignore:
+  - vulnerability: CVE-2024-9410
+    namespace: nvd:cpe
+    package:
+      name: ada-libs
+      version: 4.0.0-r0
+      type: apk
+    reason: "Falso positivo: Ada.cx Sentry no es el parser ada-url de Alpine. Ver docs/grype-remediacion.md."
+  - vulnerability: CVE-2026-119586
+    namespace: nvd:cpe
+    package:
+      name: sqlite-libs
+      version: 3.54.1-r0
+      type: apk
+    reason: "No aplicable: afecta .recover de la CLI sqlite3, ausente del rootfs; no al core de la biblioteca. Ver docs/grype-remediacion.md."

@@ -27,7 +27,7 @@ export function scannerArgs(tool, service) {
     // No contactar proveedores con secretos encontrados: reportar tambien los no verificados.
     case 'trufflehog': return ['git', 'file:///src', '--no-verification', '--fail', '--json', '--no-update'];
     case 'trivy': return ['image', '--input', '/reports/image.tar', '--scanners', 'vuln', '--exit-code', '1', '--format', 'json', '--output', `/reports/trivy-${service}.json`];
-    case 'grype': return ['docker-archive:/reports/image.tar', '--fail-on', 'negligible', '--output', 'json'];
+    case 'grype': return ['docker-archive:/reports/image.tar', '--config', '/config/grype.yaml', '--fail-on', 'negligible', '--output', 'json'];
     case 'dockle': return ['--input', '/reports/image.tar', '--exit-code', '1', '--exit-level', 'warn', '--format', 'json'];
     default: throw new Error(`Escaner desconocido: ${tool}`);
   }
@@ -42,6 +42,7 @@ export function run(tool, service) {
   const stdoutFile = resolve(reportDir, `${tool}${service ? '-' + service : ''}.json`);
   const captured = ['hadolint', 'checkov', 'osv', 'trufflehog', 'grype', 'dockle'].includes(tool);
   const mount = imageScan ? [] : ['--mount', `type=bind,source=${process.cwd()},target=/src,readonly`, '--workdir', '/src'];
+  if (tool === 'grype') mount.push('--mount', `type=bind,source=${resolve('security/grype.yaml')},target=/config/grype.yaml,readonly`);
   const result = spawnSync('docker', ['run', '--rm', ...mount, '--mount', `type=bind,source=${reportDir},target=/reports`, images[tool], ...args], {
     windowsHide: true, stdio: ['ignore', captured ? 'pipe' : 'inherit', 'inherit'], maxBuffer: 64 * 1024 * 1024,
   });
