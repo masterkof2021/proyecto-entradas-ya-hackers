@@ -81,7 +81,7 @@ jobs:
         run: |
           file="services/$SERVICE/Dockerfile"
           if [ "$SERVICE" = web ]; then file=web/Dockerfile; fi
-          docker build --file "$file" --tag "eya-win-$SERVICE:ci" .
+          docker build --build-arg "SOURCE_REVISION=$GITHUB_SHA" --label "org.opencontainers.image.revision=$GITHUB_SHA" --file "$file" --tag "eya-win-$SERVICE:ci" .
           mkdir -p ".local/security/$SERVICE"
           docker save --output ".local/security/$SERVICE/image.tar" "eya-win-$SERVICE:ci"
       - name: Verificar runtime actualizado y ausencia de CLI SQLite
@@ -144,7 +144,9 @@ jobs:
         with:
           node-version: '24'
       - name: Ejecutar y exigir resultado seguro
-        run: node scripts/security/cyberlens.mjs
+        run: |
+          node scripts/security/verify-staging.mjs
+          node scripts/security/cyberlens.mjs
         env:
           SECURITY_TARGET_URL: ${{ vars.SECURITY_TARGET_URL }}
           CYBERLENS_API_BASE_URL: ${{ vars.CYBERLENS_API_BASE_URL }}

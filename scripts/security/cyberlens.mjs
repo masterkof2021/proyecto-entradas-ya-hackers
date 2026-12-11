@@ -57,6 +57,7 @@ export async function scanCyberlens(env = process.env, options = {}) {
   const launch = await request('/scan', 'POST', { url: target });
   const scanId = launch.scan_id;
   if (typeof scanId !== 'string' || !scanId.trim()) fail('CyberLens no devolvio scan_id.');
+  console.log(JSON.stringify({ provider: 'CyberLens AI', scanId, revision, status: 'started' }));
   if (now() + 35000 >= deadline) fail('Tiempo de espera de CyberLens agotado.');
   await sleep(35000);
   // Construir la ruta desde el ID. No seguir poll_url recibido de terceros con la API key.

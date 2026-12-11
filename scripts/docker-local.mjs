@@ -7,13 +7,16 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { imageName as image, containerName as container, supportImages } from './docker-names.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const local = resolve(root, '.local/docker');
+const staging = process.env.ENTRADASYA_DOCKER_PROFILE === 'cyberlens';
+const revision = process.env.ENTRADASYA_STAGING_REVISION;
+const local = resolve(root, staging ? '.local/docker-cyberlens' : '.local/docker');
 const backends = ['auth', 'events', 'orders', 'payments', 'tickets', 'notifications', 'checkin'];
 const services = ['web', ...backends];
-const prefix = 'entradasya-hackers';
-const label = 'com.entradasya.project=hackers';
+const project = staging ? 'hackers-cyberlens' : 'hackers';
+const prefix = staging ? 'entradasya-hackers-cyberlens' : 'entradasya-hackers';
+const label = `com.entradasya.project=${project}`;
 const port = name => 3001 + backends.indexOf(name);
-const webUrl = 'http://localhost:18080';
+const webUrl = staging ? 'http://localhost:28080' : 'http://localhost:18080';
 
 function docker(args, { capture = false, input, optional = false } = {}) {
   const result = spawnSync('docker', args, {
@@ -34,14 +37,15 @@ function inspect(name) {
 }
 
 function assertOwned(current) {
-  if (current?.Config.Labels?.['com.entradasya.project'] !== 'hackers') {
+  if (current?.Config.Labels?.['com.entradasya.project'] !== project) {
     throw new Error('El nombre ya pertenece a un contenedor ajeno al proyecto. No se modifico.');
   }
 }
 
 function buildImage(name) {
   if (!services.includes(name)) throw new Error('Servicio desconocido: ' + name);
-  docker(['build', '-f', name === 'web' ? 'web/Dockerfile' : `services/${name}/Dockerfile`, '-t', image(name), '.']);
+  const source = staging ? ['--build-arg', `SOURCE_REVISION=${revision}`, '--label', `org.opencontainers.image.revision=${revision}`] : [];
+  docker(['build', ...source, '-f', name === 'web' ? 'web/Dockerfile' : `services/${name}/Dockerfile`, '-t', image(name), '.']);
 }
 
 function ensureImages(targets) {
@@ -148,7 +152,7 @@ SELECT 'CREATE DATABASE ${n}_db OWNER ${n}_app' WHERE NOT EXISTS (SELECT FROM pg
 REVOKE CONNECT ON DATABASE ${n}_db FROM PUBLIC;`).join('\n');
   docker(['exec', '-i', container('postgres'), 'psql', '-X', '-q', '-U', 'entradasya', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1'], { input: sql + '\n' });
   ensure('mailpit', image('mailpit'), [
-    '-p', '127.0.0.1:18025:8025', '--mount', `type=volume,src=${prefix}-mailpit,dst=/data`,
+    ...(staging ? [] : ['-p', '127.0.0.1:18025:8025']), '--mount', `type=volume,src=${prefix}-mailpit,dst=/data`,
     '-e', 'MP_DATABASE=/data/mailpit.db', '-e', 'MP_DISABLE_VERSION_CHECK=true',
   ]);
 }
@@ -157,9 +161,17 @@ async function runService(name) {
   if (!services.includes(name)) throw new Error('Servicio desconocido: ' + name);
   if (name === 'web') {
     for (const target of ['auth', 'events', 'orders', 'tickets', 'checkin']) await healthy(target);
-    ensure(name, image(name), ['-p', '127.0.0.1:18080:8080']);
+    const options = ['-p', staging ? '127.0.0.1:28080:8080' : '127.0.0.1:18080:8080'];
+    if (staging) {
+      const config = readFileSync(resolve(root, 'web/nginx.docker.conf'), 'utf8').replace('server {',
+        'server {\n    # Staging publico para escaneo pasivo: impedir mutaciones.\n    if ($request_method !~ ^(GET|HEAD|OPTIONS)$) { return 405; }');
+      const path = resolve(local, 'nginx.readonly.conf');
+      writeFileSync(path, config);
+      options.push('--mount', `type=bind,src=${path},dst=/etc/nginx/default.conf,readonly`);
+    }
+    ensure(name, image(name), options);
   } else {
-    const options = ['--env-file', resolve(local, name + '.env'), '-p', `127.0.0.1:${10000 + port(name)}:${port(name)}`];
+    const options = ['--env-file', resolve(local, name + '.env'), ...(staging ? [] : ['-p', `127.0.0.1:${10000 + port(name)}:${port(name)}`])];
     if (name === 'events') options.push('--mount', `type=volume,src=${prefix}-images,dst=/data/images`);
     if (name === 'tickets') options.push('--mount', `type=volume,src=${prefix}-pdf,dst=/data/pdf`);
     ensure(name, image(name), options);
@@ -170,7 +182,7 @@ async function runService(name) {
 
 function status() {
   docker(['ps', '-a', '--filter', `label=${label}`, '--format', 'table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}']);
-  docker(['image', 'ls', '--filter', 'reference=eya-win-*:local', '--format', 'table {{.Repository}}\t{{.Tag}}\t{{.ID}}\t{{.Size}}']);
+  docker(['image', 'ls', '--filter', staging ? 'reference=eya-scan-*' : 'reference=eya-win-*:local', '--format', 'table {{.Repository}}\t{{.Tag}}\t{{.ID}}\t{{.Size}}']);
 }
 
 async function main() {
@@ -194,11 +206,11 @@ async function main() {
     if (!organizerId) throw new Error('No existe el organizador de demostracion; revisar el seed de auth.');
     docker(['exec', '-e', `WEB_BASE_URL=${webUrl}`, '-e', `SEED_ORGANIZER_ID=${organizerId}`,
       container('events'), 'node', 'docker/seed-events.mjs']);
-    console.log(`Aplicacion: ${webUrl}\nMailpit: http://localhost:18025`);
+    console.log(`Aplicacion: ${webUrl}` + (staging ? '\nStaging aislado; solo GET/HEAD/OPTIONS publicos.' : '\nMailpit: http://localhost:18025'));
     status();
   } else if (command === 'run') { ensureImages([name]); await support(); await runService(name); }
   else if (command === 'stop') {
-    for (const target of [...services, 'mailpit', 'postgres']) {
+    for (const target of [...(staging ? ['tunnel'] : []), ...services, 'mailpit', 'postgres']) {
       const current = inspect(target);
       if (current) { assertOwned(current); if (current.State.Running) docker(['stop', container(target)]); }
     }

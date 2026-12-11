@@ -1,8 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { scanCyberlens, validateResult } from './cyberlens.mjs';
+import { verifyStaging } from './verify-staging.mjs';
 
 const target = 'https://staging.example.test/';
+test('staging confirma el SHA publico y bloquea revisiones distintas', async () => {
+  const revision = 'a'.repeat(40);
+  const deployment = { SECURITY_TARGET_URL: target, SECURITY_STAGING_REVISION: revision, EXPECTED_REVISION: revision };
+  const fetcher = async (url, options) => {
+    assert.equal(url.href, target + '.well-known/entradasya-revision.json');
+    assert.equal(options.redirect, 'error');
+    return { ok: true, json: async () => ({ revision }) };
+  };
+  assert.equal((await verifyStaging(deployment, fetcher)).deploymentVerified, true);
+  await assert.rejects(verifyStaging(deployment, async () => ({ ok: true, json: async () => ({ revision: 'b'.repeat(40) }) })), /revision declarada/);
+  await assert.rejects(verifyStaging({ ...deployment, EXPECTED_REVISION: 'b'.repeat(40) }, async () => assert.fail('No consultar revision incoherente')), /no coincide/);
+});
 const clean = () => ({
   status: 'completed', scan_id: 'current-run', url: target,
   summary: { total_tests: 50, vulnerabilities_found: 0, critical: 0, high: 0, medium: 0, low: 0 },
