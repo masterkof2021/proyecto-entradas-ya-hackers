@@ -33,3 +33,20 @@ node scripts/security/verify-headers.mjs URL_DEL_STAGING
 El staging se reconstruye desde un commit guardado. Su URL y el SHA comprobado se actualizan en las variables de `security-staging` y en el despliegue de GitHub. La solicitud de escaneo es un cambio de control separado; el job hace checkout del SHA realmente desplegado y no lo confunde con el SHA de esa solicitud. Las observaciones no se suprimen: el segundo informe de CyberLens decide si el gate aprueba.
 
 El primer informe demostro que `summary.total_tests` no coincide con las pruebas enumeradas (6 frente a 20). Cuando existe `headers_analysis`, el cliente comprueba la lista de pruebas, sus estados booleanos y los conteos total/aprobadas/fallidas. Solo acepta cero fallos si hay pruebas efectivamente enumeradas y los conteos coinciden; tambien exige resumen y detalle de vulnerabilidades vacios. Asi no confunde cero hallazgos con cero pruebas ni aprueba un resumen contradictorio. Esta situacion tiene una prueba de regresion.
+
+## Resultado verificado: 11 de diciembre de 2026
+
+- [Escaneo real aprobado en GitHub Actions](https://github.com/masterkof2021/proyecto-entradas-ya-hackers/actions/runs/48771228675): `success`.
+- Scan ID: `9bc2b93f-ab68-432e-b63e-a5e6a6a18549`, estado `completed`, puntuacion **100/100**, **cero vulnerabilidades** de cualquier severidad.
+- URL evaluada: `https://6c8e901b22dd58.app.lhr.life`.
+- Revision desplegada y comprobada por HTTPS: `dcb2aea666e2a60535f836b5b647b0acc78e24ff`. Las ocho imagenes comparten esa revision OCI.
+- Los seis identificadores del primer informe (`hsts_header`, `x_frame_options`, `referrer_policy`, `permissions_policy`, `server_disclosure`, `cache_control`) tienen ahora `passed: true`. No se agregaron excepciones.
+- El segundo informe enumera **19 pruebas HTTP aprobadas y cero fallidas**, frente a 20 en el primero. Se conserva el conteo realmente devuelto por el proveedor: no se afirma que sean veinte pruebas en esta ejecucion. `summary.total_tests` devuelve cero, aunque `headers_analysis.tests` contiene las 19 pruebas y sus conteos coinciden. Las ocho comprobaciones pasivas de exposicion de base de datos tambien tienen `passed: true`.
+- [CI del codigo desplegado](https://github.com/masterkof2021/proyecto-entradas-ya-hackers/actions/runs/48770312259): compilacion, controles de codigo y las ocho imagenes aprobados.
+- [Consulta posterior GET /quota](https://github.com/masterkof2021/proyecto-entradas-ya-hackers/actions/runs/48771466334): **2 de 5 escaneos usados; quedan 3**, sin crear otro escaneo.
+
+El primer intento de este ciclo ([48770868530](https://github.com/masterkof2021/proyecto-entradas-ya-hackers/actions/runs/48770868530)) se detuvo en la comprobacion del despliegue por HTTP 502 del dominio temporal, antes de crear un escaneo. Se renovo el tunel y se actualizo `SECURITY_TARGET_URL` y el estado del [despliegue de GitHub 8469498016](https://github.com/masterkof2021/proyecto-entradas-ya-hackers/deployments). `SECURITY_STAGING_REVISION` conserva el SHA de la aplicacion evaluada; un commit posterior solo de documentacion no cambia esa revision desplegada.
+
+El JSON original esta en `.local/security/ci-48771228675/cyberlens-staging-report/cyberlens.json` y en el artifact `cyberlens-staging-report` de la ejecucion, con retencion de siete dias. Este resultado corresponde al escaneo gratuito externo y pasivo; no evalua configuracion de base de datos con credenciales. El proveedor marca la inspeccion detallada del certificado como no disponible en su runtime, aunque la prueba figure aprobada.
+
+La URL de localhost.run es temporal, puede rotar y depende de Docker y de este equipo. Antes de otro escaneo se debe volver a verificar la URL activa y actualizar GitHub. Para detener solo este staging: `node scripts/security/staging.mjs stop`. Tenable sigue pendiente de cuenta y credenciales; este resultado no acredita su ejecucion.
