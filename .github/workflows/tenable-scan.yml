@@ -1,0 +1,102 @@
+name: Tenable - Preparacion y escaneo de imagenes
+
+on:
+  workflow_dispatch:
+    inputs:
+      execute_scans:
+        description: Ejecutar ocho escaneos reales (false solo valida configuracion, sin autenticar)
+        type: boolean
+        required: true
+        default: false
+  # Registra y prueba el workflow en la rama sin cuenta, token ni contacto con Tenable.
+  push:
+    branches: [security/escaneos-cyberlens-tenable]
+    paths:
+      - .github/workflows/tenable-scan.yml
+      - scripts/security/tenable-config.mjs
+      - scripts/security/tenable-config.test.mjs
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tenable-manual
+  cancel-in-progress: false
+
+jobs:
+  preparation:
+    name: Probar preparacion sin usar credenciales
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - run: node --test scripts/security/tenable-config.test.mjs
+      - run: echo 'Preparacion validada sin autenticar ni crear escaneos de Tenable.' >> "$GITHUB_STEP_SUMMARY"
+
+  configuration:
+    name: Exigir configuracion antes de construir o escanear
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - name: Validar presencia y destino sin consultar al proveedor
+        run: node scripts/security/tenable-config.mjs
+        env:
+          TENABLE_API_TOKEN: ${{ secrets.TENABLE_API_TOKEN }}
+          TENABLE_API_URL: ${{ vars.TENABLE_API_URL }}
+
+  scan:
+    name: Tenable / ${{ matrix.service }}
+    needs: [configuration]
+    if: github.event_name == 'workflow_dispatch' && inputs.execute_scans
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        service: [web, auth, events, orders, payments, tickets, notifications, checkin]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Construir la imagen de esta revision sin publicarla
+        env:
+          SERVICE: ${{ matrix.service }}
+        run: |
+          file="services/$SERVICE/Dockerfile"
+          if [ "$SERVICE" = web ]; then file=web/Dockerfile; fi
+          docker build --build-arg "SOURCE_REVISION=$GITHUB_SHA" --label "org.opencontainers.image.revision=$GITHUB_SHA" --file "$file" --tag "eya-tenable-$SERVICE:ci" .
+      - name: Escanear y bloquear desde severidad low
+        uses: tenable/cloud-security-actions/container-image/scan@2154c8e0de005d19ca3fa59306443885c658bf60 # v1
+        with:
+          api-token: ${{ secrets.TENABLE_API_TOKEN }}
+          api-url: ${{ vars.TENABLE_API_URL }}
+          name: eya-tenable-${{ matrix.service }}:ci
+          min-severity: information
+          fail-on-min-severity: low
+          output-file-formats: json
+          output-file-name: tenable-${{ matrix.service }}
+          output-path: .local/security/tenable/${{ matrix.service }}
+          silent: 'true'
+          summary: 'false'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: tenable-${{ matrix.service }}-${{ github.run_id }}
+          path: .local/security/tenable/${{ matrix.service }}/*.json
+          include-hidden-files: true
+          retention-days: 7
+          if-no-files-found: error

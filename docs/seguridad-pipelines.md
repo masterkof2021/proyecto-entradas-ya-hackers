@@ -56,7 +56,7 @@ Se utiliza **Tenable Cloud Security con Container Image Scanning**, no Nessus Es
 1. Obtener una cuenta/licencia que incluya escaneo de imagenes e integrar GitHub Actions desde la consola del producto.
 2. Crear el secret de repositorio `TENABLE_API_TOKEN` en **Settings → Secrets and variables → Actions**.
 3. Crear la variable de repositorio `TENABLE_API_URL` con la URL regional exacta facilitada por Tenable. No se presupone que `https://app.tenable.com/` corresponda a todas las cuentas.
-4. Ejecutar el workflow en `main`. La accion recibe el nombre local `eya-win-SERVICIO:ci` y la revision Git; analiza la imagen construida en ese job.
+4. Antes de fusionar, usar el workflow manual `tenable-scan.yml` en la rama de implementacion: `execute_scans=false` valida configuracion sin autenticar; `true` ejecuta las ocho imagenes. Ver [preparacion y comandos](tenable-preparacion.md). En `main`, el workflow principal sigue exigiendo Tenable y analiza la imagen `eya-win-SERVICIO:ci` construida en ese job.
 
 La accion esta fijada a un commit oficial. [Documentacion y parametros de la accion](https://github.com/tenable/cloud-security-actions/tree/v1/container-image/scan). `fail-on-min-severity: low` es obligatorio: dejarlo vacio puede generar informes sin bloquear.
 
