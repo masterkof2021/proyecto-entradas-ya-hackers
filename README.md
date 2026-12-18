@@ -1,5 +1,9 @@
 # EntradasYa
 
+## Azure y Kubernetes
+
+La [guía de despliegue en AKS](docs/despliegue-azure.md) reúne infraestructura, identidad GitHub OIDC, HTTPS, persistencia, migraciones y demostración. Los [manifiestos Kubernetes](k8s/README.md) se generan desde las imágenes aprobadas por digest. El pipeline puede publicar y desplegar staging antes del DAST; se activa con `AZURE_DEPLOY_ENABLED=true` después de configurar Azure y sus credenciales. La preparación no implica que el clúster ya esté desplegado o sus escaneos aprobados.
+
 ## Escaneos de seguridad en GitHub Actions
 
 El [pipeline de seguridad](.github/workflows/security.yml) analiza codigo, dependencias, Dockerfiles y las ocho imagenes antes de aprobar el cambio. Agrega **Checkov, OSV-Scanner y TruffleHog** a las herramientas de clase e integra **Tenable Cloud Security** y **CyberLens AI**. Un hallazgo o un error del escaner bloquea las etapas siguientes. En `main`, las integraciones obligatorias tambien fallan si no tienen configuracion; no se simula su ejecucion.

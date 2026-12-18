@@ -1,0 +1,99 @@
+name: Publicar imagenes verificadas y desplegar AKS staging
+on:
+  workflow_call:
+permissions:
+  contents: read
+  id-token: write
+  actions: read
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    environment: security-staging
+    env:
+      AZURE_RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+      AKS_NAME: ${{ vars.AKS_NAME }}
+      ACR_NAME: ${{ vars.ACR_NAME }}
+      PUBLIC_URL: ${{ vars.SECURITY_TARGET_URL }}
+      READONLY_STAGING: 'true'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: deploy-image-*
+          path: .local/azure/archives
+      - uses: azure/login@8216e11d8cd9b42fe925c852af8e76311ff067ac # v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Publicar exactamente los archivos escaneados
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${ACR_NAME:?Falta ACR_NAME}"
+          az acr login --name "$ACR_NAME"
+          registry=$(az acr show -n "$ACR_NAME" --query loginServer -o tsv)
+          mkdir -p .local/azure
+          echo '{}' > .local/azure/images.json
+          for service in web auth events orders payments tickets notifications checkin; do
+            docker load -i ".local/azure/archives/deploy-image-$service/image.tar"
+            image="$registry/entradasya/$service:$GITHUB_SHA"
+            docker tag "eya-win-$service:ci" "$image"
+            docker push "$image"
+            digest=$(docker inspect --format '{{index .RepoDigests 0}}' "$image")
+            jq --arg key "$service" --arg value "$digest" '. + {($key): $value}' .local/azure/images.json > .local/azure/next.json
+            mv .local/azure/next.json .local/azure/images.json
+          done
+      - name: Resolver y escanear imagenes de apoyo
+        shell: bash
+        run: |
+          set -euo pipefail
+          for entry in postgres=postgres:16-bookworm mailpit=axllent/mailpit:v1.33.1; do
+            service=${entry%%=*}; image=${entry#*=}
+            docker pull "$image"
+            digest=$(docker inspect --format '{{index .RepoDigests 0}}' "$image")
+            docker save "$image" -o .local/azure/support.tar
+            docker run --rm -v "$PWD/.local/azure:/reports" aquasec/trivy:0.77.0 image --input /reports/support.tar --scanners vuln --exit-code 1 --format json --output "/reports/trivy-$service.json"
+            jq --arg key "$service" --arg value "$digest" '. + {($key): $value}' .local/azure/images.json > .local/azure/next.json
+            mv .local/azure/next.json .local/azure/images.json
+          done
+      - name: Validar manifiestos y politicas Kubernetes
+        run: |
+          node --test scripts/azure/manifests.test.mjs
+          node scripts/azure/manifests.mjs
+          docker run --rm -v "$PWD/.local/azure/rendered/resources:/src:ro" bridgecrew/checkov:3.4.14 --directory /src --framework kubernetes --output json > .local/azure/checkov.json
+      - name: Conectar al cluster y exigir secretos preconfigurados
+        run: |
+          az aks install-cli
+          az aks get-credentials -g "$AZURE_RESOURCE_GROUP" -n "$AKS_NAME" --context "$AKS_NAME"
+          kubelogin convert-kubeconfig -l azurecli
+          kubectl -n entradasya get secret entradasya-runtime web-tls
+      - name: Aplicar migraciones y despliegue
+        env:
+          AKS_CONTEXT: ${{ vars.AKS_NAME }}
+        run: bash scripts/azure/deploy.sh
+      - name: Verificar revision HTTPS exacta
+        env:
+          SECURITY_TARGET_URL: ${{ vars.SECURITY_TARGET_URL }}
+          SECURITY_STAGING_REVISION: ${{ github.sha }}
+          EXPECTED_REVISION: ${{ github.sha }}
+        run: node scripts/security/verify-staging.mjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: azure-deployment-evidence
+          path: |
+            .local/azure/images.json
+            .local/azure/rendered/*.json
+            .local/azure/trivy-*.json
+            .local/azure/checkov.json
+          include-hidden-files: true
+          retention-days: 7

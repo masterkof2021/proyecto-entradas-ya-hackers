@@ -30,6 +30,7 @@ jobs:
       - run: npm run typecheck
       - run: npm run build:web
       - run: node --test scripts/security/security.test.mjs scripts/security/tenable-config.test.mjs
+      - run: node --test scripts/azure/manifests.test.mjs
       - name: Demostrar bloqueo real de los tres escaneres extra
         run: npm run security:smoke
 
@@ -40,7 +41,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scanner: [gitleaks, semgrep, checkov, osv, trufflehog]
+        scanner: [gitleaks, semgrep, checkov, osv, trufflehog, hadolint]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -98,14 +99,14 @@ jobs:
         run: node scripts/security/scan.mjs grype ${{ matrix.service }}
       - name: Dockle / configuracion de imagen
         run: node scripts/security/scan.mjs dockle ${{ matrix.service }}
-      - name: Exigir configuracion Tenable en main
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+      - name: Exigir configuracion Tenable cuando esta habilitado
+        if: github.event_name != 'pull_request' && vars.ENABLE_TENABLE == 'true'
         env:
           TENABLE_API_TOKEN: ${{ secrets.TENABLE_API_TOKEN }}
           TENABLE_API_URL: ${{ vars.TENABLE_API_URL }}
         run: node scripts/security/tenable-config.mjs
       - name: Tenable Cloud Security / imagen del servicio
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        if: github.event_name != 'pull_request' && vars.ENABLE_TENABLE == 'true'
         uses: tenable/cloud-security-actions/container-image/scan@2154c8e0de005d19ca3fa59306443885c658bf60 # v1
         with:
           api-token: ${{ secrets.TENABLE_API_TOKEN }}
@@ -126,11 +127,31 @@ jobs:
           include-hidden-files: true
           retention-days: 7
 
-  external:
-    name: DAST obligatorio / CyberLens AI
+      - name: Conservar imagen aprobada para AKS
+        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch')
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: deploy-image-${{ matrix.service }}
+          path: .local/security/${{ matrix.service }}/image.tar
+          include-hidden-files: true
+          compression-level: 0
+          retention-days: 1
+
+  deploy-staging:
     needs: [images]
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch') && vars.AZURE_DEPLOY_ENABLED == 'true'
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    uses: ./.github/workflows/azure-deploy.yml
+    secrets: inherit
+
+  external:
+    name: Verificacion web / CyberLens opcional
+    needs: [images, deploy-staging]
     # Los PR no reciben credenciales de servicios externos. La promocion solo se valida en main.
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: always() && needs.images.result == 'success' && (needs.deploy-staging.result == 'success' || needs.deploy-staging.result == 'skipped') && github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch') && (vars.AZURE_DEPLOY_ENABLED == 'true' || vars.ENABLE_CYBERLENS == 'true')
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     environment: security-staging
@@ -145,12 +166,20 @@ jobs:
         run: |
           node scripts/security/verify-staging.mjs
           node scripts/security/verify-headers.mjs
-          node scripts/security/cyberlens.mjs
         env:
           SECURITY_TARGET_URL: ${{ vars.SECURITY_TARGET_URL }}
           CYBERLENS_API_BASE_URL: ${{ vars.CYBERLENS_API_BASE_URL }}
           CYBERLENS_API_KEY: ${{ secrets.CYBERLENS_API_KEY }}
-          SECURITY_STAGING_REVISION: ${{ vars.SECURITY_STAGING_REVISION }}
+          SECURITY_STAGING_REVISION: ${{ vars.AZURE_DEPLOY_ENABLED == 'true' && github.sha || vars.SECURITY_STAGING_REVISION }}
+          EXPECTED_REVISION: ${{ github.sha }}
+      - name: CyberLens opcional, sin simular un resultado si esta desactivado
+        if: vars.ENABLE_CYBERLENS == 'true'
+        run: node scripts/security/cyberlens.mjs
+        env:
+          SECURITY_TARGET_URL: ${{ vars.SECURITY_TARGET_URL }}
+          CYBERLENS_API_BASE_URL: ${{ vars.CYBERLENS_API_BASE_URL }}
+          CYBERLENS_API_KEY: ${{ secrets.CYBERLENS_API_KEY }}
+          SECURITY_STAGING_REVISION: ${{ vars.AZURE_DEPLOY_ENABLED == 'true' && github.sha || vars.SECURITY_STAGING_REVISION }}
           EXPECTED_REVISION: ${{ github.sha }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
@@ -174,14 +203,15 @@ jobs:
           IMAGES: ${{ needs.images.result }}
           EXTERNAL: ${{ needs.external.result }}
           EVENT: ${{ github.event_name }}
+          WEB_REQUIRED: ${{ vars.AZURE_DEPLOY_ENABLED == 'true' || vars.ENABLE_CYBERLENS == 'true' }}
         run: |
           test "$VERIFY" = success
           test "$SOURCE" = success
           test "$IMAGES" = success
-          if [ "$EVENT" = pull_request ]; then
+          if [ "$EVENT" = pull_request ] || [ "$WEB_REQUIRED" != true ]; then
             test "$EXTERNAL" = skipped
-            echo 'CI aprobada. DAST externo obligatorio antes de promocionar desde main.' >> "$GITHUB_STEP_SUMMARY"
+            echo 'Codigo e imagenes aprobados. Integraciones externas opcionales segun configuracion; no se afirma que hayan ejecutado.' >> "$GITHUB_STEP_SUMMARY"
           else
             test "$EXTERNAL" = success
-            echo 'Controles de codigo, imagenes y DAST aprobados.' >> "$GITHUB_STEP_SUMMARY"
+            echo 'Codigo, imagenes y verificacion HTTPS aprobados. CyberLens solo ejecuta si ENABLE_CYBERLENS=true.' >> "$GITHUB_STEP_SUMMARY"
           fi

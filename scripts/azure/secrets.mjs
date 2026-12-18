@@ -1,0 +1,10 @@
+import { randomBytes } from 'node:crypto';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { databases } from './manifests.mjs';
+const path = '.local/azure/runtime-secret.json';
+mkdirSync('.local/azure', { recursive: true });
+if (existsSync(path)) throw new Error('Ya existe el archivo privado; reutilizarlo. No regenerar credenciales sobre discos existentes.');
+const data = Object.fromEntries(['POSTGRES_PASSWORD', 'JWT_SECRET', 'TICKETS_CHECKIN_TOKEN', ...['EVENTS', 'PAYMENTS', 'TICKETS', 'NOTIFICATIONS'].map(n => `${n}_ORDERS_TOKEN`), ...databases.map(n => `${n.toUpperCase()}_DB_PASSWORD`)].map(k => [k, randomBytes(32).toString('hex')]));
+for (const n of databases) data[`${n.toUpperCase()}_DATABASE_URL`] = `postgresql://${n}_app:${data[`${n.toUpperCase()}_DB_PASSWORD`]}@postgres:5432/${n}_db`;
+writeFileSync(path, JSON.stringify({ apiVersion: 'v1', kind: 'Secret', metadata: { name: 'entradasya-runtime', namespace: 'entradasya' }, type: 'Opaque', stringData: data }, null, 2), { mode: 0o600, flag: 'wx' });
+console.log('Credenciales creadas en archivo privado ignorado por Git. Guardar una copia segura.');
