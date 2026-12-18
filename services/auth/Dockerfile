@@ -11,7 +11,7 @@ COPY docs/openapi.yaml ./docs/openapi.yaml
 RUN node docker/build-backend.mjs auth
 
 FROM alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf AS runtime-files
-RUN apk upgrade --no-cache && apk add --no-cache 'nodejs~24' 'sqlite-libs>=3.54.1-r0' 'nghttp2-libs>=1.70.0-r0' ca-certificates
+RUN apk upgrade --no-cache && apk add --no-cache nodejs=24.24.0-r0 sqlite-libs=3.54.1-r1 nghttp2-libs=1.70.0-r0 ca-certificates=20261020-r0
 COPY docker/minimal-rootfs.sh /minimal-rootfs.sh
 RUN sh /minimal-rootfs.sh /usr/bin/node
 
@@ -20,7 +20,7 @@ COPY --from=runtime-files /rootfs/ /
 WORKDIR /app
 COPY --from=build /src/.build/output/ /app/
 ENV PATH=/usr/bin NODE_ENV=production HOST=0.0.0.0 PORT=3001 LOG_LEVEL=info
-USER node
+USER 1000:1000
 EXPOSE 3001
 HEALTHCHECK --interval=5s --timeout=3s --start-period=2s --retries=3 \
   CMD ["/usr/bin/node", "/app/healthcheck.mjs"]

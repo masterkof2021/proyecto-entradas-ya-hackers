@@ -11,7 +11,7 @@ ARG SOURCE_REVISION=local
 RUN SOURCE_REVISION=$SOURCE_REVISION npm run build:web
 
 FROM alpine:3.23@sha256:469c9ea410b9215eaee7976ba6c0639039b444be8e5d638f7abbada189971eb2 AS runtime-files
-RUN apk upgrade --no-cache && apk add --no-cache 'nginx~1.28' 'nginx-mod-http-headers-more~1.28' ca-certificates gcc musl-dev
+RUN apk upgrade --no-cache && apk add --no-cache nginx=1.28.3-r12 nginx-mod-http-headers-more=1.28.3-r12 ca-certificates=20261020-r0 gcc=15.2.0-r2 musl-dev=1.2.5-r24
 COPY docker/http-health.c /http-health.c
 RUN cc -Os -static -s -o /usr/bin/http-health /http-health.c
 COPY docker/minimal-rootfs.sh /minimal-rootfs.sh
@@ -24,7 +24,7 @@ COPY --from=runtime-files /rootfs/ /
 COPY web/nginx.docker.conf /etc/nginx/default.conf
 COPY web/nginx.production.conf /etc/nginx/nginx.conf
 COPY --from=build /app/web/dist /usr/share/nginx/html
-USER nginx
+USER 101:101
 EXPOSE 8080
 HEALTHCHECK --interval=5s --timeout=3s --start-period=2s --retries=3 \
   CMD ["/usr/bin/http-health"]
