@@ -71,9 +71,9 @@ jobs:
         run: |
           set -euo pipefail
           docker build --pull -f docker/Dockerfile.postgres.azure -t entradasya-postgres:ci .
-          for entry in postgres=entradasya-postgres:ci mailpit=axllent/mailpit:v1.35.1; do
+          docker build --pull -f docker/Dockerfile.mailpit.azure -t entradasya-mailpit:ci .
+          for entry in postgres=entradasya-postgres:ci mailpit=entradasya-mailpit:ci; do
             service=${entry%%=*}; image=${entry#*=}
-            if [ "$service" != postgres ]; then docker pull "$image"; fi
             docker save "$image" -o .local/azure/support.tar
             docker run --rm -v "$PWD/.local/azure:/reports" aquasec/trivy:0.77.0 image --input /reports/support.tar --scanners vuln --exit-code 1 --format json --output "/reports/trivy-$service.json"
             target="$ACR_NAME.azurecr.io/entradasya/$service:$GITHUB_SHA"

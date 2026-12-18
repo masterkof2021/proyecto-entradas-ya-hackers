@@ -15,7 +15,7 @@ export const images = {
   dockle: 'goodwithtech/dockle:v0.4.15',
 };
 export const services = ['web', 'auth', 'events', 'orders', 'payments', 'tickets', 'notifications', 'checkin'];
-export const dockerfiles = [...services.map(s => s === 'web' ? 'web/Dockerfile' : `services/${s}/Dockerfile`), 'docker/Dockerfile.postgres.azure'];
+export const dockerfiles = [...services.map(s => s === 'web' ? 'web/Dockerfile' : `services/${s}/Dockerfile`), 'docker/Dockerfile.postgres.azure', 'docker/Dockerfile.mailpit.azure'];
 
 export function scannerArgs(tool, service) {
   switch (tool) {
