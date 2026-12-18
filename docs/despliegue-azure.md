@@ -1,6 +1,6 @@
 # Despliegue académico en Azure Kubernetes Service
 
-Actualizacion de operacion del 18/12/2026: el laboratorio se esta configurando como un nodo validado `Standard_D4s_v4` en Spain Central, con ACR Basic y GitHub OIDC. Los proveedores Tenable/CyberLens son opcionales por decision explicita del propietario; los escaneres de codigo abierto conservan su bloqueo. Se usa un nombre Azure regional y Let's Encrypt con autorizacion del propietario. Consultar el informe de despliegue final para el estado verificado; la preparacion historica de abajo no implica disponibilidad permanente.
+Actualizacion del 18/12/2026: el laboratorio fue desplegado y probado con un nodo `Standard_D4s_v4` en Spain Central, ACR Basic y GitHub OIDC. Tenable/CyberLens son opcionales por decision del propietario; los escaneres abiertos conservan su bloqueo. HTTPS usa un nombre Azure regional y Let's Encrypt autorizado por el propietario. Consultar el [informe del despliegue real](informe-despliegue-azure.md) para evidencias y estado de operacion por sesiones.
 
 Uso por sesiones en PowerShell desde la raiz:
 
@@ -69,7 +69,7 @@ Estos scripts crean recursos facturables y asignan permisos; no volver a ejecuta
 
 La identidad de CI tiene AcrPush solo en el ACR, Cluster User solo en AKS y RBAC Writer solo en `entradasya`. El operador crea el namespace y prepara los Secrets. El kubelet tiene AcrPull solo en ese ACR. El propietario tiene RBAC Cluster Admin solo en este AKS, conforme a su autorizacion; CI no tiene Cluster Admin ni Contributor de suscripcion.
 
-Proteger el environment GitHub `security-staging` y permitir únicamente `main`. Agregar secrets `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, y los secretos Tenable/CyberLens ya documentados en [seguridad](seguridad-pipelines.md). Agregar variables del environment `AZURE_RESOURCE_GROUP`, `AKS_NAME`, `ACR_NAME`, `SECURITY_TARGET_URL` y configuración del proveedor CyberLens. La variable de activación Azure va a nivel repositorio porque se evalúa antes de entrar al environment.
+Proteger el environment GitHub `security-staging` con las ramas de despliegue autorizadas; durante la revision del PR se usa `deploy/azure-aks`. Los secrets Azure y las variables de recursos/URL ya estan configurados. En otra instalacion, agregar `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID` y las variables `AZURE_RESOURCE_GROUP`, `AKS_NAME`, `ACR_NAME`, `SECURITY_TARGET_URL`, `AZURE_DNS_LABEL` y `AKS_READONLY_STAGING`. La activacion Azure va a nivel repositorio. Los secretos Tenable/CyberLens solo se necesitan al activar su integracion; ver [seguridad](seguridad-pipelines.md).
 
 Tenable se ejecuta en los jobs de imágenes, antes de entrar al environment: sus secrets/variables deben estar disponibles a nivel repositorio, conforme al pipeline existente. CyberLens y los identificadores Azure se configuran en `security-staging`.
 

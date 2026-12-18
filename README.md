@@ -2,7 +2,7 @@
 
 ## Azure y Kubernetes
 
-La [guía de despliegue en AKS](docs/despliegue-azure.md) reúne infraestructura, identidad GitHub OIDC, HTTPS, persistencia, migraciones y demostración. Los [manifiestos Kubernetes](k8s/README.md) se generan desde las imágenes aprobadas por digest. El pipeline puede publicar y desplegar staging antes del DAST; se activa con `AZURE_DEPLOY_ENABLED=true` después de configurar Azure y sus credenciales. La preparación no implica que el clúster ya esté desplegado o sus escaneos aprobados.
+EntradasYa se desplego y probo en AKS el 18/12/2026 con HTTPS, imagenes aprobadas por digest y permisos OIDC limitados. El [informe del despliegue real](docs/informe-despliegue-azure.md) incluye el pipeline aprobado, pruebas y estado de operacion. La [guia AKS](docs/despliegue-azure.md) y los [manifiestos Kubernetes](k8s/README.md) permiten reproducirlo. Se opera por sesiones para ahorrar credito: desde la raiz del proyecto, ejecutar `./scripts/azure/session.ps1 start` y, al terminar, `./scripts/azure/session.ps1 stop`.
 
 ## Escaneos de seguridad en GitHub Actions
 

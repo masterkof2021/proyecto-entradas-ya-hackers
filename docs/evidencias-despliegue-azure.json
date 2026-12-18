@@ -1,0 +1,92 @@
+{
+  "checkedAt": "2026-12-18T10:35:19.2452454Z",
+  "revision": "9e059a9b41d732084eb0229319793878b7b55ffd",
+  "pipeline": "https://github.com/masterkof2021/proyecto-entradas-ya-hackers/actions/runs/50275157815",
+  "pipelineConclusion": "success",
+  "target": "https://entradasya-207ae2e2-dev.spaincentral.cloudapp.azure.com",
+  "cluster": "aks-entradasya-dev",
+  "region": "spaincentral",
+  "finalState": {
+    "power": "Stopped",
+    "provisioning": "Succeeded"
+  },
+  "readyPodsBeforeStop": 11,
+  "approvedWorkloadsVerified": 10,
+  "images": {
+    "web": "eya207ae2e2spain.azurecr.io/entradasya/web@sha256:7cbf0c8186a9684b52424de16fab2237d8949282ee735ff39eb46308284af441",
+    "auth": "eya207ae2e2spain.azurecr.io/entradasya/auth@sha256:68d65ce15e6b31a988345eefffeb7a4e679e2327dee326146f3452a9fb5c83fd",
+    "events": "eya207ae2e2spain.azurecr.io/entradasya/events@sha256:d0e5c8f024cdbc4d3b6b1ca7b43a9a2e02a9a49eb028ffd4d21d45d88f3a5736",
+    "orders": "eya207ae2e2spain.azurecr.io/entradasya/orders@sha256:fbb2818b1c960683a9accff293fc602020f10fa08c28d5b969c805b58065caa7",
+    "payments": "eya207ae2e2spain.azurecr.io/entradasya/payments@sha256:81be885196adf7556e635559977beedaea8d5a9037889da2e6e08f93561fd0b2",
+    "tickets": "eya207ae2e2spain.azurecr.io/entradasya/tickets@sha256:82b3286d0620f667f8e5e78f3487df875aa34ee43064082fe5908090328533aa",
+    "notifications": "eya207ae2e2spain.azurecr.io/entradasya/notifications@sha256:65945968d669463d3870dd982f42c5feac7874dfff76b133a44d73b6c7657313",
+    "checkin": "eya207ae2e2spain.azurecr.io/entradasya/checkin@sha256:90d9d40f52693c4acb4a1343ef88b913443d5ef21a52725376257f5a34b3d11b",
+    "postgres": "eya207ae2e2spain.azurecr.io/entradasya/postgres@sha256:b5d9dfa96aea4c1921a1fbcf514d1dccfdfd2706a62147abf24599a6a04406e2",
+    "mailpit": "eya207ae2e2spain.azurecr.io/entradasya/mailpit@sha256:688ce6f6aa681cb2e8187e8eb80404a58845bbc1c4e3e740cf5679580c70c9e7"
+  },
+  "checkov": {
+    "passed": 1411,
+    "failed": 0,
+    "skipped": 15,
+    "parsing_errors": 0,
+    "resource_count": 61,
+    "checkov_version": "3.4.14"
+  },
+  "supportImageVulnerabilities": {
+    "postgres": 0,
+    "mailpit": 0
+  },
+  "migrations": [
+    {
+      "succeeded": 1,
+      "name": "migrate-auth"
+    },
+    {
+      "succeeded": 1,
+      "name": "migrate-events"
+    },
+    {
+      "succeeded": 1,
+      "name": "migrate-orders"
+    },
+    {
+      "succeeded": 1,
+      "name": "migrate-payments"
+    },
+    {
+      "succeeded": 1,
+      "name": "migrate-tickets"
+    },
+    {
+      "succeeded": 1,
+      "name": "migrate-checkin"
+    }
+  ],
+  "functional": {
+    "checkedAt": "2026-12-18T06:31:23.373498-04:00",
+    "pdfBytes": 5131,
+    "checks": [
+      "HTTPS y salud",
+      "Registro y login de los tres roles",
+      "Portada subida y optimizada a WebP",
+      "Crear evento, sector y publicar",
+      "Compra aprobada, correo SMTP confirmado e idempotencia",
+      "Pago rechazado sin emitir entrada",
+      "PDF descargado y codigo QR impreso recuperado",
+      "Primer ingreso aceptado y repetido rechazado",
+      "Reposicion de Pods y persistencia de evento, PDF, usuario y checkin"
+    ],
+    "passed": true
+  },
+  "smtp": {
+    "orderMatched": true,
+    "messageCount": 1,
+    "smtpCaptured": true
+  },
+  "demoEvents": 9,
+  "tlsNotAfter": "2027-03-18",
+  "optionalProviders": {
+    "cyberlens": false,
+    "tenable": false
+  }
+}
