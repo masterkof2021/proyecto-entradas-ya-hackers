@@ -22,7 +22,7 @@ COPY --from=build /src/.build/output/ /app/
 ENV PATH=/usr/bin NODE_ENV=production HOST=0.0.0.0 PORT=3001 LOG_LEVEL=info
 USER node
 EXPOSE 3001
-HEALTHCHECK --interval=30s --timeout=3s --start-period=2s --start-interval=250ms --retries=3 \
+HEALTHCHECK --interval=5s --timeout=3s --start-period=2s --retries=3 \
   CMD ["/usr/bin/node", "/app/healthcheck.mjs"]
 ENTRYPOINT ["/usr/bin/node", "/app/scripts/service.mjs"]
 CMD ["start"]
