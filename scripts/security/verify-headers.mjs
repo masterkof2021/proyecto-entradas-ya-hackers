@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
+import { fetchVerified } from './network.mjs';
 
 // Comprobar respuestas reales, incluidas rutas API y errores, antes de consumir cuota DAST.
 export async function verifyHeaders(target, fetcher = fetch) {
@@ -7,7 +8,7 @@ export async function verifyHeaders(target, fetcher = fetch) {
   if (!['http:', 'https:'].includes(base.protocol) || base.username || base.password) throw new Error('URL invalida para comprobar cabeceras.');
   const checks = [];
   for (const [path, expected] of [['/', 200], ['/assets/main.js', 200], ['/api/events', 200], ['/.well-known/entradasya-revision.json', 200], ['/internal', 404], ['/assets/security-test-not-found.js', 404]]) {
-    const response = await fetcher(new URL(path, base), { redirect: 'error', signal: AbortSignal.timeout(15000) });
+    const response = await fetchVerified(new URL(path, base), { fetcher });
     assert.equal(response.status, expected, `${path}: estado HTTP`);
     const headers = response.headers;
     assert.match(headers.get('strict-transport-security') ?? '', /(?:^|;)\s*max-age=63072000(?:;|$)/, `${path}: HSTS`);
@@ -19,7 +20,7 @@ export async function verifyHeaders(target, fetcher = fetch) {
     assert.equal(headers.has('server'), false, `${path}: no divulgar Server`);
     assert.equal(headers.get('x-content-type-options'), 'nosniff', `${path}: conservar nosniff`);
     assert.ok(headers.get('content-security-policy')?.includes("frame-ancestors 'none'"), `${path}: conservar CSP`);
-    await response.body?.cancel();
+    await response.arrayBuffer();
     checks.push({ path, status: response.status, headers: 'passed' });
   }
   return { target: base.href, checks, passed: true };

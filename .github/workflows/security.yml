@@ -29,7 +29,7 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run build:web
-      - run: node --test scripts/security/security.test.mjs scripts/security/tenable-config.test.mjs
+      - run: node --test scripts/security/security.test.mjs scripts/security/tenable-config.test.mjs scripts/security/network.test.mjs
       - run: node --test scripts/azure/manifests.test.mjs
       - name: Demostrar bloqueo real de los tres escaneres extra
         run: npm run security:smoke
