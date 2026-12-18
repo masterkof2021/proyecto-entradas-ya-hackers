@@ -1,4 +1,4 @@
-# Preflight antes de crear AKS
+# Preflight y decision de despliegue AKS
 
 Revisión realizada el 18 de diciembre de 2026 mediante Azure CLI, API ARM y Retail Prices API. Los datos de saldo, identificadores de facturación y cuenta se conservan únicamente en el informe privado `.local/azure/account-preflight.md`, ignorado por Git.
 
@@ -20,7 +20,7 @@ Validaciones ARM sin creación de clúster:
 | Chile Central | Standard_D4s_v4 | 1 | Validación satisfactoria |
 | Spain Central | Standard_D4s_v4 | 1 | Validación satisfactoria |
 
-La documentación general de pools de sistema indica dos nodos, pero la API validó uno para este laboratorio Free. No confundir esta excepción validada con una recomendación de producción ni con un despliegue ya realizado.
+La documentacion general de pools de sistema indica dos nodos, pero la API valido uno para este laboratorio Free. Posteriormente se creo un nodo D4s v4 en Spain Central. Esta configuracion academica no ofrece tolerancia a fallos.
 
 Las familias examinadas tienen cuota total regional de 6 vCPU y, para familias legacy relevantes, 4 vCPU de familia. Esto permite un nodo de 4 vCPU en una configuración validada, pero no otro nodo de esa misma familia para un upgrade con surge. Planificar las actualizaciones con downtime o ampliar cuota si la cuenta lo permite; no prometer upgrades sin interrupción.
 
@@ -38,13 +38,16 @@ La opción menos costosa entre las que se validaron es Spain Central. Estas cifr
 
 Para minimizar crédito, desarrollar y probar localmente y encender AKS durante sesiones compartidas/presentación. `az aks stop` elimina costos de cómputo mientras está detenido, pero no convierte ACR, discos e IP en gratuitos. El entorno no estará disponible mientras esté detenido.
 
-## Pendientes antes de una ejecución con cargos
+## Decisiones autorizadas y configuracion real
 
-- Acordar uso por sesiones o disponibilidad 24/7 y confirmar la estimación total de la región elegida.
-- Configurar GitHub/Azure OIDC y los secretos de Tenable/CyberLens que el pipeline actual exige. Los secretos no se solicitan ni se guardan en el chat.
-- No hay dominio propio. AKS puede asignar un nombre regional `*.cloudapp.azure.com` mediante `service.beta.kubernetes.io/azure-dns-label-name`; este nombre no incluye un certificado TLS. La emisión/renovación del certificado debe resolverse y validarse antes del DAST.
+- El propietario eligio encender AKS solo durante sesiones de desarrollo para ahorrar credito.
+- Se creo `aks-entradasya-dev` en `rg-entradasya-dev`, con un D4s v4, Kubernetes 1.36.6 y ACR Basic `eya207ae2e2spain`.
+- GitHub OIDC usa Cluster User sobre ese AKS, RBAC Writer solo en `entradasya` y AcrPush solo en ese ACR. Kubelet usa AcrPull; el propietario recibio Cluster Admin solo en ese AKS. Los alcances fueron autorizados expresamente.
+- Tenable/CyberLens son opcionales por decision del propietario. Los escaneres abiertos siguen siendo obligatorios.
+- Sin dominio propio: se configuro `entradasya-207ae2e2-dev.spaincentral.cloudapp.azure.com` y se emitio Let's Encrypt con consentimiento del propietario. Vence el 18/03/2027; renovar durante una sesion antes del vencimiento.
+- Se observaron dos IP publicas Standard (salida AKS y entrada web): la tarifa de referencia de 0,005 USD/h por IP suma 0,01 USD/h solo por IP, adicional a otros componentes. No confundirla con el costo total de red.
 - No cambiar la suscripción a pago ni deshabilitar su límite de gasto para resolver cuota sin decisión explícita del propietario.
 
-Cambios Azure realizados en el preflight: registro de Microsoft.ContainerService y Microsoft.ContainerRegistry, y un grupo vacío `rg-entradasya-dev-eastus` para validaciones. No se crearon AKS, ACR, nodos, discos o balanceadores. El grupo vacío no genera cómputo facturable.
+El preflight inicial solo registro los proveedores y creo el grupo vacio `rg-entradasya-dev-eastus` para validaciones. Tras las autorizaciones se aprovisionaron los recursos anteriores en Spain Central. El grupo vacio permanece sin computo facturable. El resultado funcional y el estado de apagado deben comprobarse en el informe final, sin publicar informacion financiera privada.
 
 Fuentes: [pools de sistema](https://learn.microsoft.com/en-us/azure/aks/use-system-pools), [stop/start y cómputo](https://learn.microsoft.com/en-us/azure/aks/start-stop-cluster), [DNS regional del LoadBalancer](https://learn.microsoft.com/en-us/azure/aks/static-ip).

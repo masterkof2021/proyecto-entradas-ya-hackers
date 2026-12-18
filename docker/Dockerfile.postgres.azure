@@ -4,7 +4,6 @@ FROM postgres:16-alpine3.24@sha256:39c81b2e7ff2cfdfbe6397eb75bffe03963fe596e17cf
 RUN apk upgrade --no-cache \
     && apk add --no-cache su-exec=0.3-r0 \
     && rm /usr/local/bin/gosu \
-    && printf '#!/bin/sh\nexec su-exec "$@"\n' > /usr/local/bin/gosu \
-    && chmod 755 /usr/local/bin/gosu
+    && sed -i 's/exec gosu /exec su-exec /g' /usr/local/bin/docker-entrypoint.sh
 USER 70:70
 HEALTHCHECK --interval=10s --timeout=3s --retries=5 CMD ["pg_isready", "-h", "127.0.0.1"]
