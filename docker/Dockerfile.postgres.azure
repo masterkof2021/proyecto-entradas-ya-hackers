@@ -7,4 +7,4 @@ RUN apk upgrade --no-cache \
     && printf '#!/bin/sh\nexec su-exec "$@"\n' > /usr/local/bin/gosu \
     && chmod 755 /usr/local/bin/gosu
 USER 70:70
-HEALTHCHECK --interval=10s --timeout=3s --retries=5 CMD pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB" || exit 1
+HEALTHCHECK --interval=10s --timeout=3s --retries=5 CMD ["pg_isready", "-h", "127.0.0.1"]
