@@ -118,7 +118,7 @@ export function manifests({ images, publicUrl, readonly = false, seedDemo = fals
     if (pod.containers.some(c => c.env?.some(e => e.valueFrom?.secretKeyRef))) {
       annotations['checkov.io/skip1'] = 'CKV_K8S_35=Aplicacion existente consume entorno; secretKeyRef por clave, sin valores en manifiestos ni logs. Migrar a archivos requiere adaptar la aplicacion.';
     }
-    if (d.metadata.name === 'postgres') annotations['checkov.io/skip2'] = 'CKV_K8S_40=UID 70 de postgres:16-alpine3.23; no root, sin privilegios y disco con fsGroup 70. Conservar usuario soportado por la imagen.';
+    if (d.metadata.name === 'postgres') annotations['checkov.io/skip2'] = 'CKV_K8S_40=UID 70 de postgres:16-alpine3.24; no root, sin privilegios y disco con fsGroup 70. Conservar usuario soportado por la imagen.';
     if (Object.keys(annotations).length) d.metadata.annotations = annotations;
   }
   return docs;

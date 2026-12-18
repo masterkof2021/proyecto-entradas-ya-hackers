@@ -70,12 +70,16 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for entry in postgres=postgres:16-alpine3.23 mailpit=axllent/mailpit:v1.33.1; do
+          docker build --pull -f docker/Dockerfile.postgres.azure -t entradasya-postgres:ci .
+          for entry in postgres=entradasya-postgres:ci mailpit=axllent/mailpit:v1.35.1; do
             service=${entry%%=*}; image=${entry#*=}
             docker pull "$image"
-            digest=$(docker inspect --format '{{index .RepoDigests 0}}' "$image")
             docker save "$image" -o .local/azure/support.tar
             docker run --rm -v "$PWD/.local/azure:/reports" aquasec/trivy:0.77.0 image --input /reports/support.tar --scanners vuln --exit-code 1 --format json --output "/reports/trivy-$service.json"
+            target="$ACR_NAME.azurecr.io/entradasya/$service:$GITHUB_SHA"
+            docker tag "$image" "$target"
+            docker push "$target"
+            digest=$(docker inspect --format '{{index .RepoDigests 0}}' "$target")
             jq --arg key "$service" --arg value "$digest" '. + {($key): $value}' .local/azure/images.json > .local/azure/next.json
             mv .local/azure/next.json .local/azure/images.json
           done
