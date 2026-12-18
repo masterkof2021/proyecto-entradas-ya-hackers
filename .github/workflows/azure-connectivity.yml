@@ -1,5 +1,8 @@
 name: Diagnosticar HTTPS Azure
 on:
+  push:
+    branches: [deploy/azure-aks]
+    paths: [.github/workflows/azure-connectivity.yml]
   workflow_dispatch:
 permissions:
   contents: read
