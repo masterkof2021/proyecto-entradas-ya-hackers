@@ -10,8 +10,8 @@ COPY web ./web
 ARG SOURCE_REVISION=local
 RUN SOURCE_REVISION=$SOURCE_REVISION npm run build:web
 
-FROM alpine:3.23@sha256:469c9ea410b9215eaee7976ba6c0639039b444be8e5d638f7abbada189971eb2 AS runtime-files
-RUN apk upgrade --no-cache && apk add --no-cache nginx=1.28.3-r12 nginx-mod-http-headers-more=1.28.3-r12 ca-certificates=20261020-r0 gcc=15.2.0-r2 musl-dev=1.2.5-r24
+FROM alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf AS runtime-files
+RUN apk upgrade --no-cache && apk add --no-cache nginx=1.30.9-r0 nginx-mod-http-headers-more=1.30.9-r0 ca-certificates=20261020-r0 gcc=15.2.0-r5 musl-dev=1.2.6-r3
 COPY docker/http-health.c /http-health.c
 RUN cc -Os -static -s -o /usr/bin/http-health /http-health.c
 COPY docker/minimal-rootfs.sh /minimal-rootfs.sh

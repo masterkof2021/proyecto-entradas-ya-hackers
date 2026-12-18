@@ -17,9 +17,10 @@ const pvc = (name, size) => resource('PersistentVolumeClaim', name, { spec: { ac
 const svc = (name, ports, type = 'ClusterIP') => resource('Service', name, { spec: { type, selector: { app: name }, ports } });
 const tcpProbe = p => ({ tcpSocket: { port: p }, periodSeconds: 10, timeoutSeconds: 3, failureThreshold: 3 });
 
-export function manifests({ images, publicUrl, readonly = false, seedDemo = false }) {
+export function manifests({ images, publicUrl, readonly = false, seedDemo = false, azureDnsLabel }) {
   const url = new URL(publicUrl);
   if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash || url.pathname !== '/') throw new Error('PUBLIC_URL debe ser el origen HTTPS sin ruta.');
+  if (azureDnsLabel && !/^[a-z][a-z0-9-]{2,50}$/.test(azureDnsLabel)) throw new Error('AZURE_DNS_LABEL invalido');
   for (const name of [...services, 'postgres', 'mailpit']) {
     if (!/^[a-z0-9][a-z0-9./_-]*@sha256:[a-f0-9]{64}$/.test(images[name] ?? '')) throw new Error(`Falta imagen por digest: ${name}`);
   }
@@ -36,7 +37,7 @@ export function manifests({ images, publicUrl, readonly = false, seedDemo = fals
   const init = '#!/bin/bash\nset -euo pipefail\n' + databases.map(n => `psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname postgres --set=pw="$${n.toUpperCase()}_DB_PASSWORD" <<'SQL'\nCREATE ROLE ${n}_app LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE PASSWORD :'pw';\nCREATE DATABASE ${n}_db OWNER ${n}_app;\nREVOKE CONNECT ON DATABASE ${n}_db FROM PUBLIC;\nSQL\n`).join('');
   docs.push(resource('ConfigMap', 'postgres-init', { data: { '10-databases.sh': init } }));
   const pg = {
-    name: 'postgres', image: images.postgres, securityContext: hardened(999),
+    name: 'postgres', image: images.postgres, securityContext: hardened(70),
     env: [val('POSTGRES_USER', 'entradasya'), val('POSTGRES_DB', 'postgres'), val('PGDATA', '/var/lib/postgresql/data/pgdata'), secret('POSTGRES_PASSWORD'), ...databases.map(n => secret(`${n.toUpperCase()}_DB_PASSWORD`))],
     ports: [{ containerPort: 5432 }], resources: resources('768Mi', '1000m'),
     startupProbe: { exec: { command: ['pg_isready', '-h', '127.0.0.1', '-U', 'entradasya', '-d', 'postgres'] }, periodSeconds: 5, failureThreshold: 60 },
@@ -47,7 +48,7 @@ export function manifests({ images, publicUrl, readonly = false, seedDemo = fals
   docs.push(svc('postgres', [{ port: 5432, targetPort: 5432 }]));
   docs.push(resource('StatefulSet', 'postgres', { spec: {
     serviceName: 'postgres', replicas: 1, selector: { matchLabels: { app: 'postgres' } },
-    template: { metadata: { labels: labels('postgres') }, spec: { serviceAccountName: 'runtime', automountServiceAccountToken: false, securityContext: podSecurity(999), containers: [pg], volumes: [{ name: 'init', configMap: { name: 'postgres-init', defaultMode: 365 } }, { name: 'tmp', emptyDir: { sizeLimit: '64Mi' } }, { name: 'run', emptyDir: {} }] } },
+    template: { metadata: { labels: labels('postgres') }, spec: { serviceAccountName: 'runtime', automountServiceAccountToken: false, securityContext: podSecurity(70), containers: [pg], volumes: [{ name: 'init', configMap: { name: 'postgres-init', defaultMode: 365 } }, { name: 'tmp', emptyDir: { sizeLimit: '64Mi' } }, { name: 'run', emptyDir: {} }] } },
     volumeClaimTemplates: [{ metadata: { name: 'data' }, spec: { accessModes: ['ReadWriteOnce'], storageClassName: 'managed-csi', resources: { requests: { storage: '8Gi' } } } }],
   } }, 'apps/v1'));
   docs.push(svc('mailpit', [{ name: 'smtp', port: 1025, targetPort: 1025 }, { name: 'ui', port: 8025, targetPort: 8025 }]));
@@ -104,9 +105,10 @@ export function manifests({ images, publicUrl, readonly = false, seedDemo = fals
   docs.push(resource('NetworkPolicy', 'internal-egress', { spec: { podSelector: {}, policyTypes: ['Egress'], egress: [{ to: [{ podSelector: {} }] }] } }, 'networking.k8s.io/v1'));
   // UID arbitrario alto: los binarios son legibles y fsGroup da acceso a los discos.
   for (const d of docs) {
+    if (d.kind === 'Service' && d.metadata.name === 'web' && azureDnsLabel) d.metadata.annotations = { 'service.beta.kubernetes.io/azure-dns-label-name': azureDnsLabel };
     const pod = d.spec?.template?.spec;
     if (!pod) continue;
-    const uid = d.metadata.name === 'postgres' ? 999 : d.metadata.name === 'web' ? 10101 : 10000;
+    const uid = d.metadata.name === 'postgres' ? 70 : d.metadata.name === 'web' ? 10101 : 10000;
     if (d.metadata.name !== 'postgres') {
       pod.securityContext.fsGroup = uid;
       for (const c of pod.containers) Object.assign(c.securityContext, { runAsUser: uid, runAsGroup: uid });
@@ -116,7 +118,7 @@ export function manifests({ images, publicUrl, readonly = false, seedDemo = fals
     if (pod.containers.some(c => c.env?.some(e => e.valueFrom?.secretKeyRef))) {
       annotations['checkov.io/skip1'] = 'CKV_K8S_35=Aplicacion existente consume entorno; secretKeyRef por clave, sin valores en manifiestos ni logs. Migrar a archivos requiere adaptar la aplicacion.';
     }
-    if (d.metadata.name === 'postgres') annotations['checkov.io/skip2'] = 'CKV_K8S_40=UID 999 de postgres:16-bookworm; no root, sin privilegios y disco con fsGroup 999. Conservar usuario soportado por la imagen.';
+    if (d.metadata.name === 'postgres') annotations['checkov.io/skip2'] = 'CKV_K8S_40=UID 70 de postgres:16-alpine3.23; no root, sin privilegios y disco con fsGroup 70. Conservar usuario soportado por la imagen.';
     if (Object.keys(annotations).length) d.metadata.annotations = annotations;
   }
   return docs;
@@ -124,12 +126,12 @@ export function manifests({ images, publicUrl, readonly = false, seedDemo = fals
 
 if (process.argv[1] && resolve(process.argv[1]) === resolve(import.meta.filename)) {
   const images = JSON.parse(readFileSync(process.env.IMAGES_FILE ?? '.local/azure/images.json', 'utf8'));
-  const docs = manifests({ images, publicUrl: process.env.PUBLIC_URL, readonly: process.env.READONLY_STAGING === 'true', seedDemo: process.env.SEED_DEMO_AUTH === 'true' });
+  const docs = manifests({ images, publicUrl: process.env.PUBLIC_URL, readonly: process.env.READONLY_STAGING === 'true', seedDemo: process.env.SEED_DEMO_AUTH === 'true', azureDnsLabel: process.env.AZURE_DNS_LABEL });
   const out = resolve('.local/azure/rendered'); mkdirSync(out, { recursive: true });
   mkdirSync(resolve(out, 'resources'), { recursive: true });
   rmSync(resolve(out, 'resources', 'Job-seed-auth.yaml'), { force: true });
   for (const d of docs) writeFileSync(resolve(out, 'resources', `${d.kind}-${d.metadata.name}.yaml`), stringify(d));
-  for (const [file, items] of Object.entries({ foundation: docs.filter(d => !['Deployment', 'Job'].includes(d.kind)), migrations: docs.filter(d => d.kind === 'Job' && d.metadata.name.startsWith('migrate-')), seed: docs.filter(d => d.kind === 'Job' && d.metadata.name === 'seed-auth'), application: docs.filter(d => d.kind === 'Deployment') })) {
+  for (const [file, items] of Object.entries({ namespace: docs.filter(d => d.kind === 'Namespace'), foundation: docs.filter(d => !['Namespace', 'Deployment', 'Job'].includes(d.kind)), migrations: docs.filter(d => d.kind === 'Job' && d.metadata.name.startsWith('migrate-')), seed: docs.filter(d => d.kind === 'Job' && d.metadata.name === 'seed-auth'), application: docs.filter(d => d.kind === 'Deployment') })) {
     writeFileSync(resolve(out, `${file}.json`), JSON.stringify({ apiVersion: 'v1', kind: 'List', items }, null, 2));
   }
   console.log('Manifiestos sin secretos generados en .local/azure/rendered');

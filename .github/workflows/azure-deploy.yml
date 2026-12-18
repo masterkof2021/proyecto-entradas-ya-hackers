@@ -1,6 +1,10 @@
 name: Publicar imagenes verificadas y desplegar AKS staging
 on:
   workflow_call:
+    inputs:
+      publish_only:
+        type: boolean
+        default: false
 permissions:
   contents: read
   id-token: write
@@ -15,7 +19,8 @@ jobs:
       AKS_NAME: ${{ vars.AKS_NAME }}
       ACR_NAME: ${{ vars.ACR_NAME }}
       PUBLIC_URL: ${{ vars.SECURITY_TARGET_URL }}
-      READONLY_STAGING: 'true'
+      READONLY_STAGING: ${{ vars.AKS_READONLY_STAGING || 'true' }}
+      AZURE_DNS_LABEL: ${{ vars.AZURE_DNS_LABEL }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -56,7 +61,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for entry in postgres=postgres:16-bookworm mailpit=axllent/mailpit:v1.33.1; do
+          for entry in postgres=postgres:16-alpine3.23 mailpit=axllent/mailpit:v1.33.1; do
             service=${entry%%=*}; image=${entry#*=}
             docker pull "$image"
             digest=$(docker inspect --format '{{index .RepoDigests 0}}' "$image")
@@ -71,21 +76,33 @@ jobs:
           node scripts/azure/manifests.mjs
           docker run --rm -v "$PWD/.local/azure/rendered/resources:/src:ro" bridgecrew/checkov:3.4.14 --directory /src --framework kubernetes --output json > .local/azure/checkov.json
       - name: Conectar al cluster y exigir secretos preconfigurados
+        if: ${{ !inputs.publish_only }}
         run: |
-          az aks install-cli
+          az aks install-cli --client-version v1.36.1
           az aks get-credentials -g "$AZURE_RESOURCE_GROUP" -n "$AKS_NAME" --context "$AKS_NAME"
           kubelogin convert-kubeconfig -l azurecli
           kubectl -n entradasya get secret entradasya-runtime web-tls
       - name: Aplicar migraciones y despliegue
+        if: ${{ !inputs.publish_only }}
         env:
           AKS_CONTEXT: ${{ vars.AKS_NAME }}
         run: bash scripts/azure/deploy.sh
       - name: Verificar revision HTTPS exacta
+        if: ${{ !inputs.publish_only }}
         env:
           SECURITY_TARGET_URL: ${{ vars.SECURITY_TARGET_URL }}
           SECURITY_STAGING_REVISION: ${{ github.sha }}
           EXPECTED_REVISION: ${{ github.sha }}
         run: node scripts/security/verify-staging.mjs
+      - name: Declarar alcance de esta ejecucion
+        env:
+          PUBLISH_ONLY: ${{ inputs.publish_only }}
+        run: |
+          if [ "$PUBLISH_ONLY" = true ]; then
+            echo 'Solo publicacion de imagenes aprobadas para bootstrap TLS. No equivale a despliegue ni verificacion HTTPS.' >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'Despliegue AKS y revision HTTPS comprobados.' >> "$GITHUB_STEP_SUMMARY"
+          fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

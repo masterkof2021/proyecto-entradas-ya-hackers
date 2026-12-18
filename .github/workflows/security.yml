@@ -145,13 +145,15 @@ jobs:
       actions: read
       id-token: write
     uses: ./.github/workflows/azure-deploy.yml
+    with:
+      publish_only: ${{ vars.AZURE_PUBLISH_ONLY == 'true' }}
     secrets: inherit
 
   external:
     name: Verificacion web / CyberLens opcional
     needs: [images, deploy-staging]
     # Los PR no reciben credenciales de servicios externos. La promocion solo se valida en main.
-    if: always() && needs.images.result == 'success' && (needs.deploy-staging.result == 'success' || needs.deploy-staging.result == 'skipped') && github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch') && (vars.AZURE_DEPLOY_ENABLED == 'true' || vars.ENABLE_CYBERLENS == 'true')
+    if: always() && needs.images.result == 'success' && (needs.deploy-staging.result == 'success' || needs.deploy-staging.result == 'skipped') && github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch') && ((vars.AZURE_DEPLOY_ENABLED == 'true' && vars.AZURE_PUBLISH_ONLY != 'true') || vars.ENABLE_CYBERLENS == 'true')
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     environment: security-staging
@@ -192,7 +194,7 @@ jobs:
   gate:
     name: Security gate
     if: always()
-    needs: [verify, source, images, external]
+    needs: [verify, source, images, deploy-staging, external]
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:
@@ -203,11 +205,14 @@ jobs:
           IMAGES: ${{ needs.images.result }}
           EXTERNAL: ${{ needs.external.result }}
           EVENT: ${{ github.event_name }}
-          WEB_REQUIRED: ${{ vars.AZURE_DEPLOY_ENABLED == 'true' || vars.ENABLE_CYBERLENS == 'true' }}
+          DEPLOY: ${{ needs.deploy-staging.result }}
+          AZURE_REQUIRED: ${{ vars.AZURE_DEPLOY_ENABLED == 'true' }}
+          WEB_REQUIRED: ${{ (vars.AZURE_DEPLOY_ENABLED == 'true' && vars.AZURE_PUBLISH_ONLY != 'true') || vars.ENABLE_CYBERLENS == 'true' }}
         run: |
           test "$VERIFY" = success
           test "$SOURCE" = success
           test "$IMAGES" = success
+          if [ "$EVENT" != pull_request ] && [ "$AZURE_REQUIRED" = true ]; then test "$DEPLOY" = success; fi
           if [ "$EVENT" = pull_request ] || [ "$WEB_REQUIRED" != true ]; then
             test "$EXTERNAL" = skipped
             echo 'Codigo e imagenes aprobados. Integraciones externas opcionales segun configuracion; no se afirma que hayan ejecutado.' >> "$GITHUB_STEP_SUMMARY"
