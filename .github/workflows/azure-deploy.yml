@@ -125,5 +125,6 @@ jobs:
             .local/azure/rendered/*.json
             .local/azure/trivy-*.json
             .local/azure/checkov.json
+            .local/azure/migrations-status.json
           include-hidden-files: true
           retention-days: 7

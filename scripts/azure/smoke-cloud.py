@@ -1,5 +1,5 @@
 """Prueba real de laboratorio: crea datos demo, compra simulada y primer/segundo ingreso."""
-import hashlib, io, json, os, re, subprocess, sys, uuid
+import base64, hashlib, io, json, os, re, subprocess, sys, uuid
 from pathlib import Path
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urlparse
@@ -28,7 +28,11 @@ client=call('POST','/api/auth/login',{'email':email,'password':password})
 organizer=call('POST','/api/auth/login',{'email':'organizador@example.test','password':'demo-entradasya'})
 gate=call('POST','/api/auth/login',{'email':'portero@example.test','password':'demo-entradasya'})
 results.append('Registro y login de los tres roles')
-event=call('POST','/api/events',{'name':'Verificacion AKS '+datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M'),'date':(datetime.now(timezone.utc)+timedelta(days=10)).isoformat(),'venue':'Laboratorio equipo Hackers','imageUrl':base+'/eventos-demo/coldplay.webp','description':'Datos de demostracion generados para validar el despliegue Azure.'},organizer['token'],expected=201)
+upload=call('POST','/api/events/images',{'content':base64.b64encode((root/'web/public/eventos-demo/coldplay.webp').read_bytes()).decode('ascii')},organizer['token'],expected=201)
+cover=call('GET',upload['imagePath'],binary=True)
+assert cover[:4]==b'RIFF' and cover[8:12]==b'WEBP'
+results.append('Portada subida y optimizada a WebP')
+event=call('POST','/api/events',{'name':'Verificacion AKS '+datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M'),'date':(datetime.now(timezone.utc)+timedelta(days=10)).isoformat(),'venue':'Laboratorio equipo Hackers','imageUrl':base+upload['imagePath'],'description':'Datos de demostracion generados para validar el despliegue Azure.'},organizer['token'],expected=201)
 sector=call('POST',f'/api/events/{event["id"]}/sectors',{'name':'General','unitPriceMinor':7500,'capacity':6},organizer['token'],expected=201)
 call('PUT',f'/api/events/{event["id"]}/status',{'status':'published'},organizer['token'])
 call('GET',f'/api/events/{event["id"]}'); results.append('Crear evento, sector y publicar')
@@ -38,9 +42,12 @@ order=call('POST','/api/orders',purchase,client['token'],key)
 assert order['status']=='paid' and order['notificationStatus']=='sent' and order['ticketStatus']=='ready', 'Compra no completo todos sus pasos'
 assert call('POST','/api/orders',purchase,client['token'],key)['id']==order['id']
 results.append('Compra aprobada, correo SMTP confirmado e idempotencia')
-declined=call('POST','/api/orders',{**purchase,'paymentCode':'0000'},client['token'],str(uuid.uuid4()))
-assert declined['status']=='rejected'; results.append('Pago rechazado sin emitir entrada')
+declined=call('POST','/api/orders',{**purchase,'paymentCode':'0000'},client['token'],str(uuid.uuid4()),expected=422)
+assert declined['code']=='PAYMENT_DECLINED'
+assert call('GET','/api/orders/'+declined['orderId'],token=client['token'])['status']=='rejected'
+results.append('Pago rechazado sin emitir entrada')
 tickets=call('GET','/api/tickets',token=client['token'])['items']
+assert not any(t['orderId']==declined['orderId'] for t in tickets)
 ticket=next(t for t in tickets if t['orderId']==order['id'])
 pdf=call('GET',ticket['pdfUrl'],token=client['token'],binary=True)
 assert pdf.startswith(b'%PDF-')
@@ -60,6 +67,7 @@ if os.environ.get('VERIFY_PERSISTENCE')=='true':
     assert call('GET',f'/api/events/{event["id"]}')['id']==event['id']
     recovered=call('GET',ticket['pdfUrl'],token=client['token'],binary=True)
     assert hashlib.sha256(recovered).digest()==hashlib.sha256(pdf).digest()
+    assert hashlib.sha256(call('GET',upload['imagePath'],binary=True)).digest()==hashlib.sha256(cover).digest()
     assert call('GET',f'/api/checkins/{event["id"]}/count',token=gate['token'])['admittedCount']==1
     call('POST','/api/auth/login',{'email':email,'password':password})
     results.append('Reposicion de Pods y persistencia de evento, PDF, usuario y checkin')
