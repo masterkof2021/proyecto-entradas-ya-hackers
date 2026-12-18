@@ -44,8 +44,17 @@ jobs:
         run: |
           set -euo pipefail
           : "${ACR_NAME:?Falta ACR_NAME}"
-          az acr login --name "$ACR_NAME"
-          registry=$(az acr show -n "$ACR_NAME" --query loginServer -o tsv)
+          [[ "$ACR_NAME" =~ ^[a-zA-Z0-9]{5,50}$ ]]
+          registry="$ACR_NAME.azurecr.io"
+          # AcrPush da acceso de datos, no permiso para enumerar registros ARM.
+          # Intercambio AAD -> refresh token ACR directo, sin agregar Reader.
+          aad_token=$(az account get-access-token --resource https://containerregistry.azure.net --query accessToken -o tsv)
+          tenant=$(az account show --query tenantId -o tsv)
+          refresh_token=$(curl --fail-with-body --silent --show-error --request POST "https://$registry/oauth2/exchange" \
+            --data-urlencode grant_type=access_token --data-urlencode "service=$registry" \
+            --data-urlencode "tenant=$tenant" --data-urlencode "access_token=$aad_token" | jq -er .refresh_token)
+          printf '%s' "$refresh_token" | docker login "$registry" --username 00000000-0000-0000-0000-000000000000 --password-stdin
+          unset aad_token refresh_token
           mkdir -p .local/azure
           echo '{}' > .local/azure/images.json
           for service in web auth events orders payments tickets notifications checkin; do
