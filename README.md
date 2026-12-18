@@ -6,7 +6,7 @@ La [guía de despliegue en AKS](docs/despliegue-azure.md) reúne infraestructura
 
 ## Escaneos de seguridad en GitHub Actions
 
-El [pipeline de seguridad](.github/workflows/security.yml) analiza codigo, dependencias, Dockerfiles y las ocho imagenes antes de aprobar el cambio. Agrega **Checkov, OSV-Scanner y TruffleHog** a las herramientas de clase e integra **Tenable Cloud Security** y **CyberLens AI**. Un hallazgo o un error del escaner bloquea las etapas siguientes. En `main`, las integraciones obligatorias tambien fallan si no tienen configuracion; no se simula su ejecucion.
+El [pipeline de seguridad](.github/workflows/security.yml) analiza codigo, dependencias, Dockerfiles y las ocho imagenes antes de aprobar el cambio. Usa Hadolint, Gitleaks, Semgrep, Checkov, OSV-Scanner, TruffleHog, Trivy, Grype y Dockle como controles obligatorios. Por decision del propietario del 18 de diciembre de 2026, **Tenable Cloud Security** y **CyberLens AI** son opcionales: se activan con `ENABLE_TENABLE=true` y `ENABLE_CYBERLENS=true`. Si se activan, errores o hallazgos bloquean; si no, no se afirma que hayan ejecutado.
 
 La [guia de seguridad](docs/seguridad-pipelines.md) explica los escaneos, pruebas, configuracion de cuentas, limitaciones y evidencia. Tenable y CyberLens requieren cuentas; CyberLens tambien necesita un entorno HTTPS de pruebas accesible desde su servicio.
 

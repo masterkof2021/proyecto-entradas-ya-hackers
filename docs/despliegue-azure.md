@@ -1,6 +1,20 @@
 # Despliegue académico en Azure Kubernetes Service
 
-Preparación basada en el [contexto de Drive](contexto-clase-drive.md) y los [objetivos de Screencast](objetivos-clase-screencast.md). No se han creado recursos Azure ni ejecutado este despliegue en un clúster real.
+Actualizacion de operacion del 18/12/2026: el laboratorio se esta configurando como un nodo validado `Standard_D4s_v4` en Spain Central, con ACR Basic y GitHub OIDC. Los proveedores Tenable/CyberLens son opcionales por decision explicita del propietario; los escaneres de codigo abierto conservan su bloqueo. Se usa un nombre Azure regional y Let's Encrypt con autorizacion del propietario. Consultar el informe de despliegue final para el estado verificado; la preparacion historica de abajo no implica disponibilidad permanente.
+
+Uso por sesiones en PowerShell desde la raiz:
+
+```powershell
+./scripts/azure/session.ps1 start
+./scripts/azure/session.ps1 status
+./scripts/azure/session.ps1 stop
+```
+
+Un cluster detenido no sirve la web; conserva datos y reduce computo, pero no elimina todos los cargos auxiliares. No convertir la cuenta a pago ni desactivar el limite de gasto.
+
+Bootstrap TLS: el operador aplica `namespace.json` una vez y prepara Secrets; GitHub tiene Azure RBAC Writer solo sobre `entradasya`, no Cluster Admin. `AZURE_PUBLISH_ONLY=true` permite publicar los artefactos escaneados antes de que exista TLS. El operador genera `acme-bootstrap.yaml` con `AZURE_DNS_LABEL`, lo aplica y ejecuta `certificate.py` con `LETSENCRYPT_TOS_ACCEPTED=true` y `AZURE_PUBLIC_HOST`. Este servidor temporal solo expone HTTP-01 y 404 para otras rutas. Despues de emitir TLS, crear/actualizar `web-tls`, cambiar `AZURE_PUBLISH_ONLY=false` y ejecutar el pipeline completo. El despliegue reemplaza la ruta temporal con HTTPS y el servidor temporal se elimina. Para renovar se repite el bootstrap durante una sesion programada, con una interrupcion breve. No hay renovacion automatica mientras AKS esta detenido.
+
+Implementacion basada en el [contexto de Drive](contexto-clase-drive.md) y los [objetivos de Screencast](objetivos-clase-screencast.md). Se crearon AKS y ACR reales con autorizacion del propietario. El resultado del pipeline y de las pruebas funcionales determina el estado del despliegue; conservar sus enlaces como evidencia.
 
 ## Arquitectura preparada
 
@@ -12,13 +26,13 @@ Los ocho Dockerfiles conservan compilación por etapas, runtime `scratch`, usuar
 
 ## Pipeline y controles
 
-`security.yml`: compilación y pruebas → Gitleaks, Semgrep, Checkov Dockerfile, OSV, TruffleHog y Hadolint → ocho construcciones → verificación del runtime, Trivy, Grype, Dockle y Tenable → artefactos de las imágenes aprobadas → publicación ACR y despliegue AKS staging → verificación SHA/HTTPS/cabeceras → CyberLens → Security gate.
+`security.yml`: compilacion y pruebas → Gitleaks, Semgrep, Checkov Dockerfile, OSV, TruffleHog y Hadolint → ocho construcciones → verificacion del runtime, Trivy, Grype y Dockle → artefactos aprobados → ACR y AKS → verificacion SHA/HTTPS/cabeceras → Security gate. Tenable y CyberLens se agregan solo al habilitar sus respectivas variables.
 
 La etapa Azure está desactivada hasta definir la variable **de repositorio** `AZURE_DEPLOY_ENABLED=true`. Los PR no despliegan y no reciben secretos cloud. Al habilitarla, el workflow reutilizable `azure-deploy.yml` carga los archivos `docker save` del mismo run: no reconstruye después del escaneo. También resuelve y escanea PostgreSQL/Mailpit con Trivy y valida los manifiestos con Checkov Kubernetes. Los fallos o credenciales externas ausentes bloquean; no hay resultados simulados ni `continue-on-error`.
 
-Excepciones Checkov limitadas por recurso: `CKV_K8S_35` conserva las interfaces de entorno de la aplicación existente usando referencias a claves de Secret, nunca valores en manifiestos. `CKV_K8S_40` conserva UID 999 solo en la imagen oficial PostgreSQL; sigue siendo no root, con capabilities eliminadas y sin escalamiento de privilegios. Los demás contenedores usan UID 10000 o superior. No se deshabilitan estas políticas para todo el repositorio.
+Excepciones Checkov limitadas por recurso: `CKV_K8S_35` conserva las interfaces de entorno existentes mediante referencias a claves de Secret. `CKV_K8S_40` conserva UID 70 de PostgreSQL Alpine; sigue siendo no root, sin capabilities ni escalamiento de privilegios. Los demas contenedores usan UID 10000 o superior. No se deshabilitan estas politicas globalmente.
 
-El staging automático permite GET/HEAD/OPTIONS para la revisión externa. No es el entorno de presentación funcional: allí deben permitirse registro, compra y checkin. Si DAST falla, staging queda para diagnóstico y el gate falla; no se promociona automáticamente a un entorno funcional. Los cambios de base de datos no se revierten automáticamente.
+El laboratorio usa `AKS_READONLY_STAGING=false` para registro, compra y checkin con pagos simulados. Para ejecutar DAST de terceros, preparar un entorno de pruebas apropiado y habilitar la integracion. Los cambios de base de datos no se revierten automaticamente.
 
 ## 1. Preflight, sin crear recursos
 
@@ -51,9 +65,9 @@ bash scripts/azure/provision.sh
 bash scripts/azure/github-identity.sh
 ```
 
-Estos scripts crean recursos facturables y asignan permisos; no se han ejecutado durante esta preparación. Se requiere autorización Azure para crear recursos y asignar roles. AKS usa Entra ID/RBAC, identidades administradas, cuentas locales deshabilitadas y Azure CNI con políticas. El script OIDC confía solo en `repo:masterkof2021/proyecto-entradas-ya-hackers:environment:security-staging`.
+Estos scripts crean recursos facturables y asignan permisos; no volver a ejecutarlos para iniciar una sesion. AKS usa Entra ID/RBAC, identidades administradas, cuentas locales deshabilitadas y Azure CNI con politicas. OIDC confia solo en el repositorio y environment `security-staging`, con los identificadores inmutables del propietario/repositorio consultados mediante `gh api`.
 
-La identidad de CI tiene AcrPush en el ACR y permisos de usuario/administrador RBAC en **este AKS dedicado**, necesarios para namespace, almacenamiento y NetworkPolicies. No tiene rol Contributor de suscripción. Para uso compartido/producción, separar bootstrap de la identidad de despliegue y restringir el RBAC al namespace. El usuario que haga el bootstrap necesita su propia asignación RBAC en AKS (crear el clúster no concede automáticamente acceso Kubernetes).
+La identidad de CI tiene AcrPush solo en el ACR, Cluster User solo en AKS y RBAC Writer solo en `entradasya`. El operador crea el namespace y prepara los Secrets. El kubelet tiene AcrPull solo en ese ACR. El propietario tiene RBAC Cluster Admin solo en este AKS, conforme a su autorizacion; CI no tiene Cluster Admin ni Contributor de suscripcion.
 
 Proteger el environment GitHub `security-staging` y permitir únicamente `main`. Agregar secrets `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, y los secretos Tenable/CyberLens ya documentados en [seguridad](seguridad-pipelines.md). Agregar variables del environment `AZURE_RESOURCE_GROUP`, `AKS_NAME`, `ACR_NAME`, `SECURITY_TARGET_URL` y configuración del proveedor CyberLens. La variable de activación Azure va a nivel repositorio porque se evalúa antes de entrar al environment.
 

@@ -1,5 +1,7 @@
 # Seguridad de EntradasYa
 
+**Actualizacion del 18 de diciembre de 2026:** para el despliegue AKS el propietario autorizo usar los controles de codigo abierto obligatorios y dejar Tenable/CyberLens opcionales mediante `ENABLE_TENABLE` y `ENABLE_CYBERLENS`. Esta decision reemplaza la obligatoriedad de esos dos proveedores descrita en la entrega historica de este documento; sus integraciones y validaciones se conservan. La verificcion HTTPS/revision y cabeceras sigue siendo obligatoria al desplegar. El modo `AZURE_PUBLISH_ONLY=true` solo publica imagenes para bootstrap TLS y no equivale a despliegue aprobado.
+
 Estado consolidado de entrega: [informe con resultados y enlaces](informe-entrega-seguridad.md) y [evidencias verificadas](evidencias-entrega-seguridad.json). La CI y CyberLens aprobaron; Tenable permanece pendiente de activacion del proveedor.
 
 ## Contexto de la tarea
